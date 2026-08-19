@@ -1,4 +1,4 @@
-import { CloudTwinStoreV1, Mission, TrainingModule } from '@language-tutor/shared-types';
+import { CloudTwinStoreV2, Mission, TrainingModule } from '@language-tutor/shared-types';
 
 const now = '2026-08-19T00:00:00.000Z';
 export const demoMission: Mission = {
@@ -20,8 +20,8 @@ export const demoModules: TrainingModule[] = titles.map((title, index) => ({
   kind: index === 9 ? 'full-simulation' : 'standard',
 }));
 
-export const demoStore: CloudTwinStoreV1 = {
-  version: 1,
+export const demoStore: CloudTwinStoreV2 = {
+  version: 2,
   profile: { id: 'alex-wang', name: 'Alex Wang', role: 'Solution Architect', englishBaseline: 'Intermediate', strengths: ['Product Knowledge'], weaknesses: ['Technical Q&A', 'Professional Vocabulary'] },
-  missions: [demoMission], modules: demoModules, pendingDraft: null, attempts: [],
+  missions: [demoMission], modules: demoModules, pendingDraft: null, attempts: [], planNotices: [],
 };

@@ -2,7 +2,7 @@
 
 CloudTwin 是一个面向企业员工国际业务场景的 AI 任务式语言训练应用。当前 Phase 1 已支持把中英文工作需求解析为 Mission、人工确认结构化信息、生成 Training Plan，并在浏览器 Local Storage 中持久化。
 
-## Phase 1–2 已实现
+## Phase 1–3 已实现
 
 - `/`：My Missions，包含 Alex Wang / Indonesia Retail ECS demo。
 - `/missions/new`：输入中文或英文工作需求，并调用百炼生成 Mission Draft。
@@ -16,16 +16,17 @@ CloudTwin 是一个面向企业员工国际业务场景的 AI 任务式语言训
 - `/api/cloudtwin/missions/plan`：Training Planner。
 - `/api/cloudtwin/coach/turn`、`challenge/turn`、`challenge/evaluate`：语音训练与评价接口。
 - Challenge 使用 3–6 轮状态规则；程序负责 pass/review、Module 解锁和 Mission Readiness。
+- 低分能力会动态提高相关 Module 优先级，并在 Training Plan 展示更新通知。
+- Full Mission Simulation 按 Opening、Discovery、Product、Technical、Pricing、Objection、Closing 推进。
+- 最终综合模拟生成 Final Readiness Report，并由程序规则给出 READY / NEEDS REVIEW。
+- Local Storage v2 支持旧 v1 数据迁移和演示数据重置。
 - 旧 `/dashboard` 已重定向至 CloudTwin，旧 Tutor API 暂时保留兼容。
 
-动态 Training Plan、Full Mission Simulation 专用状态机、Final Readiness Report 和 Omni 尚未实现，属于 Phase 3。
+Omni、真正的 token streaming / dual-pass、数据库账号体系、RAG 和 HR Dashboard 尚未实现，不在 Phase 3 MVP 范围内。
 
 ## 功能亮点
 
-- **三种练习模式**
-  - 雅思口语：覆盖 Part 1、Part 2 和 Part 3，并按雅思维度提供反馈。
-  - 商务英语：支持求职面试、客户演示和团队会议等场景。
-  - 日常对话：围绕生活、旅行等话题进行开放式交流。
+- **任务式训练**：围绕真实 Mission 生成 Training Plan，通过 Coach、Customer Challenge 和完整会议模拟提升岗位能力。
 - **语音驱动对话**：浏览器录音后，由 Qwen Audio 完成语音理解、转写和回复。
 - **结构化学习反馈**：展示原文、修正句、语法解释、词汇替换和发音建议。
 - **自然语音播放**：使用 Microsoft Edge TTS 合成教师回复，支持多种英语口音。
@@ -33,25 +34,7 @@ CloudTwin 是一个面向企业员工国际业务场景的 AI 任务式语言训
 - **会话总结**：从流利度、词汇、语法和发音四个维度生成评分与改进建议。
 - **自带密钥**：百炼 API Key 由用户在前端设置，不需要在服务端集中托管。
 
-## 界面预览
-
-### 首页
-
-![Language Tutor 首页](public/screenshots/landing.png)
-
-### 雅思口语设置
-
-![雅思口语设置](public/screenshots/dashboard-setup.png)
-
-### 商务英语模式
-
-![商务英语模式](public/screenshots/dashboard-business-mode.png)
-
-### 日常对话模式
-
-![日常对话模式](public/screenshots/dashboard-casual-mode.png)
-
-## 当前架构（Phase 1）
+## 当前架构（Phase 3）
 
 当前 CloudTwin Mission/Training Plan 主流程与旧语音回归链路并存：
 

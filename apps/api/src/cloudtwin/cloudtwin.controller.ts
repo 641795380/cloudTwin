@@ -13,6 +13,6 @@ export class CloudTwinController {
   @Post('missions/analyze') analyze(@Body() body: { rawRequirement: string }, @Headers('x-api-key') key?: string) { return this.missions.analyze(body.rawRequirement, key); }
   @Post('missions/plan') plan(@Body() body: { mission: MissionDraft; profile: EmployeeProfile }, @Headers('x-api-key') key?: string) { return this.training.plan(body.mission, body.profile, key); }
   @Post('coach/turn') coach(@Body() body: {mission:Mission;module:TrainingModule;history:CloudTwinConversationTurn[];audioBase64:string;mimeType?:string;voice?:string},@Headers('x-api-key')key?:string){return this.conversation.coach(body,key);}
-  @Post('challenge/turn') challenge(@Body() body: {mission:Mission;module:TrainingModule;history:CloudTwinConversationTurn[];audioBase64:string;mimeType?:string;voice?:string},@Headers('x-api-key')key?:string){return this.conversation.challenge(body,key);}
+  @Post('challenge/turn') challenge(@Body() body: {mission:Mission;module:TrainingModule;history:CloudTwinConversationTurn[];audioBase64:string;mimeType?:string;voice?:string;simulationPhase?:string},@Headers('x-api-key')key?:string){return this.conversation.challenge(body,key);}
   @Post('challenge/evaluate') evaluate(@Body() body:{mission:Mission;module:TrainingModule;history:CloudTwinConversationTurn[]},@Headers('x-api-key')key?:string){return this.conversation.evaluate(body,key);}
 }

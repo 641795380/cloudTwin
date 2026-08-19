@@ -295,6 +295,8 @@ Phase 2 验收链路：Explain Elastic Scaling → Coach → I’m Ready → Cus
 
 ## Phase 3 — 动态计划、Full Simulation 与产品化
 
+**状态：DONE（2026-08-19）**。已实现动态优先级与通知、七阶段 Full Mission Simulation、Final Readiness Report、Local Storage v1→v2 migration 与 demo reset。Streaming/dual-pass 因无明确延迟指标继续保持 PARTIAL；真实麦克风、Qwen 与 TTS 链路需使用真实 Key 人工 smoke。
+
 1. 按评价阈值只调整 priority/order/recommended practice，不重新生成整个计划。
 2. Full Mission Simulation 使用综合场景状态机，覆盖 Opening、Discovery、Product、Technical、Pricing、Objection、Closing。
 3. 生成 Final Readiness Report 与 READY/NEEDS REVIEW（状态仍由程序规则决定）。

@@ -71,11 +71,13 @@ export interface ModuleAttempt {
   id: string; missionId: string; moduleId: string; createdAt: string;
   history: CloudTwinConversationTurn[]; evaluation: ChallengeEvaluation; passed: boolean;
 }
-export interface CloudTwinStoreV1 {
-  version: 1;
+export interface TrainingPlanNotice { missionId: string; message: string; createdAt: string; }
+export interface CloudTwinStoreV2 {
+  version: 2;
   profile: EmployeeProfile;
   missions: Mission[];
   modules: TrainingModule[];
   pendingDraft: MissionDraft | null;
   attempts: ModuleAttempt[];
+  planNotices: TrainingPlanNotice[];
 }
