@@ -48,10 +48,34 @@ export interface TrainingModule {
 }
 
 export interface TrainingPlanResponse { modules: Omit<TrainingModule, 'id' | 'missionId' | 'status'>[]; }
+export interface LanguageCorrection { original: string; corrected: string; explanation: string; }
+export interface CoachTurnResponse {
+  userTranscript: string; coachText: string; audioBase64: string;
+  corrections: LanguageCorrection[];
+  vocabularySuggestions: Array<{ original: string; suggestion: string; context: string }>;
+  pronunciationTips: Array<{ word: string; tip: string }>;
+}
+export interface ChallengeTurnResponse {
+  userTranscript: string; customerText: string; audioBase64: string;
+  coverageSignals: string[]; shouldEvaluate: boolean;
+}
+export interface ChallengeEvaluation {
+  taskCompletion: number; professionalAccuracy: number; professionalVocabulary: number;
+  fluency: number; grammar: number; customerHandling: number;
+  keyPoints: { covered: string[]; missing: string[] };
+  strengths: string[]; improvements: string[];
+  betterExpressions: Array<{ original: string; better: string; reason: string }>;
+}
+export interface CloudTwinConversationTurn { role: 'user' | 'assistant'; text: string; }
+export interface ModuleAttempt {
+  id: string; missionId: string; moduleId: string; createdAt: string;
+  history: CloudTwinConversationTurn[]; evaluation: ChallengeEvaluation; passed: boolean;
+}
 export interface CloudTwinStoreV1 {
   version: 1;
   profile: EmployeeProfile;
   missions: Mission[];
   modules: TrainingModule[];
   pendingDraft: MissionDraft | null;
+  attempts: ModuleAttempt[];
 }

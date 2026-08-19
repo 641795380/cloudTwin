@@ -1,0 +1,1 @@
+import { CloudTwinHeader } from '@/components/cloudtwin/CloudTwinHeader';import { ModuleSessionLoader } from '@/components/cloudtwin/ModuleSessionLoader';export default async function Page({params}:{params:Promise<{missionId:string;moduleId:string}>}){const p=await params;return <div className="min-h-screen"><CloudTwinHeader/><ModuleSessionLoader {...p} mode="coach"/></div>}

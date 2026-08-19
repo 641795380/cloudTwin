@@ -8,7 +8,7 @@ export function readCloudTwinStore(): CloudTwinStoreV1 {
   if (typeof window === 'undefined') return cloneDemo();
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (parsed?.version === 1 && Array.isArray(parsed.missions) && Array.isArray(parsed.modules)) return parsed;
+    if (parsed?.version === 1 && Array.isArray(parsed.missions) && Array.isArray(parsed.modules)) return { ...parsed, attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [] };
   } catch { /* reset corrupt local data */ }
   const initial = cloneDemo();
   localStorage.setItem(KEY, JSON.stringify(initial));

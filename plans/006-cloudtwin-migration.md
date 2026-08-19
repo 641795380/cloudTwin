@@ -1,6 +1,6 @@
 # Plan 006：Language Tutor → CloudTwin MVP 迁移计划
 
-> 状态：PHASE 1 IMPLEMENTED（Mission 与 Training Plan 闭环已完成；Coach/Challenge 留待 Phase 2）
+> 状态：PHASE 2 IMPLEMENTED（Coach、Customer Challenge、Evaluation 与 Readiness 闭环已完成）
 > 依据：`PRD2.0.md` MVP v0.1，2026-08-19
 > 原则：最小侵入、分阶段迁移；保留已工作的录音、STT、TTS、播放、会话历史、API 与错误处理能力。
 
@@ -275,6 +275,8 @@ MVP 可以把 Final Readiness Report 合并到 full-simulation Module 的 review
 Phase 1 验收链路：中文需求 → AI 解析 → 可编辑确认 → 生成 10 个左右 Modules → My Missions/Training Plan 刷新后仍存在。
 
 ## Phase 2 — Coach、Customer Challenge 与 Evaluation
+
+> **完成于 2026-08-19**：已实现复用语音基础设施的 Coach/Challenge、3–6 轮 Challenge 状态规则、任务能力评价、程序 pass/review 判定、attempt 持久化、下一 Module 解锁和 Mission Readiness 更新。`/dashboard` 已重定向至 CloudTwin；旧 Tutor API 暂保留兼容，但不再有产品入口。
 
 目标：打通 MVP 核心闭环并复用语音能力。
 

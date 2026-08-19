@@ -2,18 +2,23 @@
 
 CloudTwin 是一个面向企业员工国际业务场景的 AI 任务式语言训练应用。当前 Phase 1 已支持把中英文工作需求解析为 Mission、人工确认结构化信息、生成 Training Plan，并在浏览器 Local Storage 中持久化。
 
-## Phase 1 已实现
+## Phase 1–2 已实现
 
 - `/`：My Missions，包含 Alex Wang / Indonesia Retail ECS demo。
 - `/missions/new`：输入中文或英文工作需求，并调用百炼生成 Mission Draft。
 - `/missions/new/confirm`：编辑并确认所有结构化字段，未知信息保持为空。
 - `/missions/[missionId]`：查看 Training Plan 和 Module Map。
 - `/missions/[missionId]/modules/[moduleId]`：查看学习目标与关键能力点。
+- `/missions/[missionId]/modules/[moduleId]/coach`：AI Coach 教学、中文解释和实时语言反馈。
+- `/missions/[missionId]/modules/[moduleId]/challenge`：不教学、不实时纠错的 AI Customer Challenge。
+- `/missions/[missionId]/modules/[moduleId]/review`：Job Capability 与 Language 双层评价。
 - `/api/cloudtwin/missions/analyze`：Mission Parser。
 - `/api/cloudtwin/missions/plan`：Training Planner。
-- 旧 `/dashboard` 继续保留为隐藏的语音链路回归入口，不再从新首页导航进入。
+- `/api/cloudtwin/coach/turn`、`challenge/turn`、`challenge/evaluate`：语音训练与评价接口。
+- Challenge 使用 3–6 轮状态规则；程序负责 pass/review、Module 解锁和 Mission Readiness。
+- 旧 `/dashboard` 已重定向至 CloudTwin，旧 Tutor API 暂时保留兼容。
 
-Coach、AI Customer Challenge、任务评价、动态 readiness 和 Omni 尚未实现，属于 Phase 2/3。
+动态 Training Plan、Full Mission Simulation 专用状态机、Final Readiness Report 和 Omni 尚未实现，属于 Phase 3。
 
 ## 功能亮点
 

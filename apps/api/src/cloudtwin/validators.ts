@@ -1,4 +1,4 @@
-import { MissionDraft, TrainingPlanResponse } from '@language-tutor/shared-types';
+import { ChallengeEvaluation, MissionDraft, TrainingPlanResponse } from '@language-tutor/shared-types';
 
 const str = (v: unknown, fallback = '') => typeof v === 'string' ? v.trim() : fallback;
 const nullable = (v: unknown) => str(v) || null;
@@ -28,3 +28,6 @@ export function normalizeTrainingPlan(value: unknown): TrainingPlanResponse {
   modules[modules.length - 1].kind = 'full-simulation';
   return { modules };
 }
+
+const score=(v:unknown)=>Math.max(0,Math.min(100,Number(v)||0));
+export function normalizeEvaluation(value:unknown):ChallengeEvaluation{const v=(value&&typeof value==='object'?value:{}) as Record<string,any>;return {taskCompletion:score(v.taskCompletion),professionalAccuracy:score(v.professionalAccuracy),professionalVocabulary:score(v.professionalVocabulary),fluency:score(v.fluency),grammar:score(v.grammar),customerHandling:score(v.customerHandling),keyPoints:{covered:strings(v.keyPoints?.covered),missing:strings(v.keyPoints?.missing)},strengths:strings(v.strengths),improvements:strings(v.improvements),betterExpressions:Array.isArray(v.betterExpressions)?v.betterExpressions.map((x:any)=>({original:str(x?.original),better:str(x?.better),reason:str(x?.reason)})).filter((x:any)=>x.better):[]};}

@@ -5,3 +5,4 @@ export * from './useSessionSetupContainer';
 export * from './useSessionReducer';
 export * from './useTutorSessionContainer';
 export * from './useEvaluationDashboardContainer';
+export * from './useVoiceConversation';

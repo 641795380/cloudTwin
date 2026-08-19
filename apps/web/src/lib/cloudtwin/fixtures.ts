@@ -23,5 +23,5 @@ export const demoModules: TrainingModule[] = titles.map((title, index) => ({
 export const demoStore: CloudTwinStoreV1 = {
   version: 1,
   profile: { id: 'alex-wang', name: 'Alex Wang', role: 'Solution Architect', englishBaseline: 'Intermediate', strengths: ['Product Knowledge'], weaknesses: ['Technical Q&A', 'Professional Vocabulary'] },
-  missions: [demoMission], modules: demoModules, pendingDraft: null,
+  missions: [demoMission], modules: demoModules, pendingDraft: null, attempts: [],
 };
