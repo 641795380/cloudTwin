@@ -22,6 +22,17 @@ export const openingChecklist: CoachChecklistItem[] = [
   { id: 'transition', label: '客户转接', completed: false },
 ];
 
+export const openingCoachDefinition = {
+  objective: '在客户会议开场时，用 30–60 秒完成专业、客户导向的自我介绍。',
+  structure: ['Greeting', 'Role', 'Purpose', 'Transition'],
+  demo: [
+    { label: '身份介绍', text: "Hi, I’m Alex from Alibaba Cloud." },
+    { label: '职责定位', text: 'I mainly work with financial services customers on cloud and AI solutions.' },
+    { label: '会议目的', text: 'Today I’d like to understand more about your current AI initiatives and see where we might be able to help.' },
+    { label: '客户转接', text: 'Maybe we can start with your priorities for this year?' },
+  ],
+};
+
 export const mockCoachEvaluation = (attempt: number): CoachEvaluation => attempt > 1 ? {
   taskScore: 90,
   checklist: openingChecklist.map(item => ({ ...item, completed: true })),
