@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TutorModule } from './tutor/tutor.module';
+import { CloudTwinModule } from './cloudtwin/cloudtwin.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { TutorModule } from './tutor/tutor.module';
       envFilePath: '.env',
     }),
     TutorModule,
+    CloudTwinModule,
   ],
   controllers: [AppController],
   providers: [AppService],

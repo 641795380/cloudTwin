@@ -1,6 +1,19 @@
-# 🎙️ Language Tutor：AI 英语口语陪练
+# CloudTwin：AI 任务式语言训练
 
-Language Tutor 是一个可在本地运行的实时 AI 英语口语练习应用。你只需提供自己的阿里云百炼 API Key，即可通过通义千问进行雅思口语、商务英语和日常对话练习，并获得转写、语法纠正、词汇升级、发音建议及阶段性评分。
+CloudTwin 是一个面向企业员工国际业务场景的 AI 任务式语言训练应用。当前 Phase 1 已支持把中英文工作需求解析为 Mission、人工确认结构化信息、生成 Training Plan，并在浏览器 Local Storage 中持久化。
+
+## Phase 1 已实现
+
+- `/`：My Missions，包含 Alex Wang / Indonesia Retail ECS demo。
+- `/missions/new`：输入中文或英文工作需求，并调用百炼生成 Mission Draft。
+- `/missions/new/confirm`：编辑并确认所有结构化字段，未知信息保持为空。
+- `/missions/[missionId]`：查看 Training Plan 和 Module Map。
+- `/missions/[missionId]/modules/[moduleId]`：查看学习目标与关键能力点。
+- `/api/cloudtwin/missions/analyze`：Mission Parser。
+- `/api/cloudtwin/missions/plan`：Training Planner。
+- 旧 `/dashboard` 继续保留为隐藏的语音链路回归入口，不再从新首页导航进入。
+
+Coach、AI Customer Challenge、任务评价、动态 readiness 和 Omni 尚未实现，属于 Phase 2/3。
 
 ## 功能亮点
 
@@ -33,12 +46,14 @@ Language Tutor 是一个可在本地运行的实时 AI 英语口语练习应用�
 
 ![日常对话模式](public/screenshots/dashboard-casual-mode.png)
 
-## 当前架构（Phase 0）
+## 当前架构（Phase 1）
 
-当前仍是 Language Tutor 产品，已将模型调用与语音合成从业务编排中解耦，但不改变现有对话行为：
+当前 CloudTwin Mission/Training Plan 主流程与旧语音回归链路并存：
 
 ```text
-用户语音 → Qwen Audio（转写 + 临时 Tutor 回复）→ Edge TTS → AI 语音播放
+工作需求 → Qwen Mission Parser → 人工确认 → Qwen Training Planner → Local Storage
+
+隐藏回归链路：用户语音 → Qwen Audio → Edge TTS → AI 语音播放
 ```
 
 `TutorService` 负责旧模式的 prompt、history 和响应字段归一化；`QwenService` 实现中性的 `AiModelProvider`；`SpeechSynthesisService` 封装 Edge TTS。TTS 失败不会使聊天请求整体失败，前端仍可使用浏览器 SpeechSynthesis fallback。
