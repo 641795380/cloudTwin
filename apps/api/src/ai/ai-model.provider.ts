@@ -3,12 +3,21 @@ export type AiModelMessage = {
   text: string;
 };
 
+export type AiModelTask =
+  | 'mission-analysis'
+  | 'training-plan'
+  | 'evaluation'
+  | 'coach-audio'
+  | 'challenge-audio'
+  | 'legacy';
+
 export type AiModelRequest = {
   apiKey: string;
   systemInstruction: string;
   history?: AiModelMessage[];
   prompt: string;
   model?: string;
+  task?: AiModelTask;
 };
 
 export type AiAudioModelRequest = AiModelRequest & {

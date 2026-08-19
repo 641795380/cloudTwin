@@ -132,6 +132,16 @@ CORS_ORIGIN=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
+模型按任务路由，默认无需额外配置：Mission 分析、Training Plan 和 Evaluation 使用 `qwen3-8b`，语音 Coach/Challenge 使用 `qwen-audio-turbo`。可在 `apps/api/.env` 覆盖：
+
+```env
+QWEN_MODEL_TEXT=qwen3-8b
+QWEN_MODEL_MISSION=qwen3-8b
+QWEN_MODEL_PLAN=qwen3-8b
+QWEN_MODEL_EVALUATION=qwen3-8b
+QWEN_MODEL_AUDIO=qwen-audio-turbo
+```
+
 也可以通过 `NEXT_PUBLIC_QWEN_API_KEY` 为前端预设百炼 API Key，但更推荐启动后在页面设置中填写。密钥会通过 `x-api-key` 请求头发送到后端，请勿将真实密钥提交到 Git 仓库。
 
 ### 3. 启动开发服务

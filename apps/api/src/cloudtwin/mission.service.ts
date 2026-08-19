@@ -12,7 +12,7 @@ export class MissionService {
     if (!rawRequirement?.trim()) throw new BadRequestException('请输入工作任务需求。');
     try {
       const result = await this.model.generateStructured<unknown>({
-        apiKey, systemInstruction: 'You parse work requirements into JSON. Never invent missing customer facts; use null or empty arrays. Resolve relative dates against the supplied current date.',
+        apiKey, task: 'mission-analysis', systemInstruction: 'You parse work requirements into JSON. Never invent missing customer facts; use null or empty arrays. Resolve relative dates against the supplied current date.',
         prompt: `Current date: ${new Date().toISOString().slice(0, 10)}. Parse this Chinese or English work requirement. deadline MUST be YYYY-MM-DD or null; resolve phrases such as 下周三 or next Wednesday. Return ONLY JSON: {"title":"","deadline":null,"userRole":"","meetingType":"","customerCompany":null,"customerRegion":null,"customerIndustry":null,"customerRole":null,"products":[],"topics":[]}\nRequirement: ${rawRequirement}`,
       });
       return normalizeMissionDraft(result, rawRequirement.trim());

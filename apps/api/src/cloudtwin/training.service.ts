@@ -11,7 +11,7 @@ export class TrainingService {
     if (!apiKey) throw new BadRequestException('请先配置 Qwen API Key。');
     try {
       const result = await this.model.generateStructured<unknown>({
-        apiKey, systemInstruction: 'You create capability-based business English training plans as strict JSON.',
+        apiKey, task: 'training-plan', systemInstruction: 'You create capability-based business English training plans as strict JSON.',
         prompt: `Create about 10 capability modules for this mission. The last module MUST be Full Mission Simulation. Return ONLY JSON {"modules":[{"title":"","description":"","estimatedMinutes":10,"priority":"normal|recommended|high","learningObjectives":[""],"keyPoints":[""],"order":1,"kind":"standard|full-simulation"}]}. Mission: ${JSON.stringify(mission)} Profile: ${JSON.stringify(profile)}`,
       });
       return normalizeTrainingPlan(result);
