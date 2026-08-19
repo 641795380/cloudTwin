@@ -42,7 +42,7 @@ describe('QwenService', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('/multimodal-generation/generation');
     expect(body.model).toBe('qwen-audio-turbo');
     expect(body.input.messages.at(-1).content[0]).toEqual({
-      audio: 'data:audio/webm;base64,abc123',
+      audio: 'data:;base64,abc123',
     });
   });
 

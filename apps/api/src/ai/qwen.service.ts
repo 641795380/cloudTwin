@@ -28,7 +28,7 @@ export class QwenService implements AiModelProvider {
     return text;
   }
   private async requestAudioModel(request: AiAudioModelRequest) {
-    const messages: Array<Record<string, unknown>> = [{ role: 'system', content: [{ text: request.systemInstruction }] }, ...(request.history ?? []).map(x => ({ role: x.role, content: [{ text: x.text }] })), { role: 'user', content: [{ audio: `data:${request.mimeType || 'audio/webm'};base64,${request.audioBase64}` }, { text: request.prompt }] }];
+    const messages: Array<Record<string, unknown>> = [{ role: 'system', content: [{ text: request.systemInstruction }] }, ...(request.history ?? []).map(x => ({ role: x.role, content: [{ text: x.text }] })), { role: 'user', content: [{ audio: `data:;base64,${request.audioBase64}` }, { text: request.prompt }] }];
     const response = await this.fetchProvider(this.audioEndpoint, request.apiKey, { model: request.model || process.env.QWEN_MODEL_AUDIO || 'qwen-audio-turbo', input: { messages }, parameters: { result_format: 'message' } });
     const text = response.payload.output?.choices?.[0]?.message?.content?.[0]?.text;
     if (!text) throw new AiProviderError('invalid_response', 'Qwen returned an empty response.', response.status);
