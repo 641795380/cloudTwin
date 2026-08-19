@@ -1,7 +1,5 @@
-import { Injectable, BadRequestException, MessageEvent } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { Inject, Injectable, BadRequestException, MessageEvent } from "@nestjs/common";
 import { Observable } from "rxjs";
-import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import {
   TutorRequest,
   TutorResponse,
@@ -10,13 +8,27 @@ import {
   ScoreReport,
   ConversationTurn,
 } from "@language-tutor/shared-types";
+import {
+  AI_MODEL_PROVIDER,
+  AiModelMessage,
+  AiModelProvider,
+} from "../ai/ai-model.provider";
+import {
+  SPEECH_SYNTHESIS_PROVIDER,
+  SpeechSynthesisProvider,
+} from "../speech/speech-synthesis.provider";
 
 @Injectable()
 export class TutorService {
-  constructor(private readonly configService: ConfigService) {}
-
-  private readonly qwenEndpoint =
-    "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation";
+  // Phase Agent Integration boundary:
+  // Current: Qwen Audio -> transcription + temporary response -> speech synthesis.
+  // Future: AsrService.transcribe() -> AgentService.respond() -> speech synthesis.
+  constructor(
+    @Inject(AI_MODEL_PROVIDER)
+    private readonly aiModel: AiModelProvider,
+    @Inject(SPEECH_SYNTHESIS_PROVIDER)
+    private readonly speechSynthesis: SpeechSynthesisProvider,
+  ) {}
 
   private requireApiKey(clientApiKey?: string): string {
     if (!clientApiKey) {
@@ -27,52 +39,11 @@ export class TutorService {
     return clientApiKey;
   }
 
-  private async callQwen<T>(
-    apiKey: string,
-    systemInstruction: string,
-    history: ConversationTurn[],
-    prompt: string,
-    audioBase64?: string,
-  ): Promise<T> {
-    const messages: Array<Record<string, unknown>> = [
-      { role: "system", content: [{ text: systemInstruction }] },
-      ...history.map((turn) => ({
-        role: turn.role === "tutor" ? "assistant" : "user",
-        content: [{ text: turn.text }],
-      })),
-    ];
-
-    const content: Array<Record<string, string>> = [];
-    if (audioBase64) content.push({ audio: `data:;base64,${audioBase64}` });
-    content.push({ text: prompt });
-    messages.push({ role: "user", content });
-
-    const response = await fetch(this.qwenEndpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "qwen-audio-turbo",
-        input: { messages },
-        parameters: { result_format: "message" },
-      }),
-    });
-
-    const payload: any = await response.json().catch(() => ({}));
-    if (!response.ok || payload.code) {
-      throw new Error(payload.message || `Qwen API returned ${response.status}`);
-    }
-
-    const text = payload.output?.choices?.[0]?.message?.content?.[0]?.text;
-    if (!text) throw new Error("Qwen returned an empty response.");
-
-    const jsonText = text
-      .trim()
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/, "");
-    return JSON.parse(jsonText) as T;
+  private mapHistory(history: ConversationTurn[]): AiModelMessage[] {
+    return history.map((turn) => ({
+      role: turn.role === "tutor" ? "assistant" : "user",
+      text: turn.text,
+    }));
   }
 
   /** Returns the completed Qwen response as an SSE event. */
@@ -109,13 +80,15 @@ export class TutorService {
     const { audioBase64, history = [], mode, scenario, voice } = request;
     const apiKey = this.requireApiKey(clientApiKey);
     try {
-      const result = await this.callQwen<Omit<TutorResponse, "audioBase64">>(
+      const result = await this.aiModel.generateWithAudio<
+        Omit<TutorResponse, "audioBase64">
+      >({
         apiKey,
-        this.getSystemInstruction(mode, scenario),
-        history,
-        `Transcribe my audio, correct it, and respond as my tutor. Stay strictly in the selected tutor role: tutorText must continue the conversation with the next relevant question, even when my input is only a greeting. Never use tutorText to comment that the transcript is correct, tell me to keep practicing, or summarize feedback. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}],"tutorText":""}. Use empty arrays when there is no feedback.`,
+        systemInstruction: this.getSystemInstruction(mode, scenario),
+        history: this.mapHistory(history),
+        prompt: `Transcribe my audio, correct it, and respond as my tutor. Stay strictly in the selected tutor role: tutorText must continue the conversation with the next relevant question, even when my input is only a greeting. Never use tutorText to comment that the transcript is correct, tell me to keep practicing, or summarize feedback. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}],"tutorText":""}. Use empty arrays when there is no feedback.`,
         audioBase64,
-      );
+      });
       const vocabularySuggestions = Array.isArray(result.vocabularySuggestions)
         ? result.vocabularySuggestions
         : [];
@@ -139,7 +112,7 @@ export class TutorService {
         pronunciationTips: Array.isArray(result.pronunciationTips)
           ? result.pronunciationTips
           : [],
-        audioBase64: await this.synthesizeSpeech(result.tutorText, voice),
+        audioBase64: (await this.speechSynthesis.synthesize(result.tutorText, voice)) ?? "",
       };
     } catch (error) {
       console.error("Error processing tutor chat turn:", error);
@@ -159,14 +132,20 @@ export class TutorService {
     const { audioBase64, history = [], mode, scenario, voice } = request;
     const apiKey = this.requireApiKey(clientApiKey);
     try {
-      const result = await this.callQwen<Omit<FastTurnResponse, "audioBase64">>(
+      const result = await this.aiModel.generateWithAudio<
+        Omit<FastTurnResponse, "audioBase64">
+      >({
         apiKey,
-        this.getSystemInstruction(mode, scenario),
-        history,
-        `Transcribe my audio and respond as my tutor. Return ONLY valid JSON: {"userTranscript":"","tutorText":""}.`,
+        systemInstruction: this.getSystemInstruction(mode, scenario),
+        history: this.mapHistory(history),
+        prompt: `Transcribe my audio and respond as my tutor. Return ONLY valid JSON: {"userTranscript":"","tutorText":""}.`,
         audioBase64,
-      );
-      return { ...result, audioBase64: await this.synthesizeSpeech(result.tutorText, voice) };
+      });
+      return {
+        ...result,
+        audioBase64:
+          (await this.speechSynthesis.synthesize(result.tutorText, voice)) ?? "",
+      };
     } catch (error) {
       console.error("Error processing fast chat turn:", error);
       throw new BadRequestException(`Failed to process fast turn: ${(error as Error).message || error}`);
@@ -183,13 +162,13 @@ export class TutorService {
     const { audioBase64, history = [], mode, scenario } = request;
     const apiKey = this.requireApiKey(clientApiKey);
     try {
-      return await this.callQwen<FeedbackResponse>(
+      return await this.aiModel.generateWithAudio<FeedbackResponse>({
         apiKey,
-        this.getSystemInstruction(mode, scenario),
-        history,
-        `Analyze my audio. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}]}. Use empty arrays when appropriate.`,
+        systemInstruction: this.getSystemInstruction(mode, scenario),
+        history: this.mapHistory(history),
+        prompt: `Analyze my audio. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}]}. Use empty arrays when appropriate.`,
         audioBase64,
-      );
+      });
     } catch (error) {
       console.error("Error processing async feedback:", error);
       throw new BadRequestException(`Failed to process feedback: ${(error as Error).message || error}`);
@@ -231,61 +210,18 @@ export class TutorService {
     `;
 
     try {
-      return await this.callQwen<ScoreReport>(
+      return await this.aiModel.generateStructured<ScoreReport>({
         apiKey,
-        "You are an expert English language assessor. Always return only valid JSON without markdown.",
-        [],
-        `${evaluationPrompt}\nReturn ONLY valid JSON with this exact shape: {"fluencyScore":0,"vocabularyScore":0,"grammarScore":0,"pronunciationScore":0,"overallBand":0,"feedbackSummary":"","commonMistakes":[""],"exampleImprovements":[{"original":"","improved":""}]}.`,
-      );
+        systemInstruction:
+          "You are an expert English language assessor. Always return only valid JSON without markdown.",
+        history: [],
+        prompt: `${evaluationPrompt}\nReturn ONLY valid JSON with this exact shape: {"fluencyScore":0,"vocabularyScore":0,"grammarScore":0,"pronunciationScore":0,"overallBand":0,"feedbackSummary":"","commonMistakes":[""],"exampleImprovements":[{"original":"","improved":""}]}.`,
+      });
     } catch (error) {
       console.error("Error evaluating session:", error);
       throw new BadRequestException(
         `Failed to generate session evaluation: ${(error as Error).message || error}`,
       );
-    }
-  }
-
-  /**
-   * Synthesizes text to base64-encoded MP3 audio using Edge TTS.
-   */
-  private async synthesizeSpeech(
-    text: string,
-    voice?: string,
-  ): Promise<string> {
-    const tts = new MsEdgeTTS();
-    const selectedVoice = voice || "en-US-AriaNeural";
-
-    try {
-      await tts.setMetadata(
-        selectedVoice,
-        OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3,
-      );
-
-      return new Promise<string>((resolve, reject) => {
-        try {
-          const { audioStream } = tts.toStream(text);
-          const chunks: Buffer[] = [];
-
-          audioStream.on("data", (chunk: Buffer) => {
-            chunks.push(chunk);
-          });
-
-          audioStream.on("end", () => {
-            const buffer = Buffer.concat(chunks);
-            resolve(buffer.toString("base64"));
-          });
-
-          audioStream.on("error", (err) => {
-            reject(err);
-          });
-        } catch (err) {
-          reject(err);
-        }
-      });
-    } catch (err) {
-      console.error("Edge TTS synthesis failed:", err);
-      // Return empty base64 on TTS failure so conversation does not hard crash
-      return "";
     }
   }
 

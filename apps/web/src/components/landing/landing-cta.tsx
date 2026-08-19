@@ -41,17 +41,16 @@ export function LandingCta() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-semibold tracking-widest uppercase font-outfit mb-8">
             <Sparkles className="h-3 w-3 animate-pulse-slow" />
-            Free Forever · No Sign-up Required
+            免费使用 · 无需注册
           </div>
 
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-black font-outfit tracking-tight leading-[1.05] mb-6">
-            Your Speaking Journey
-            <span className="block gradient-text mt-1">Starts Right Now</span>
+            你的口语进阶之旅
+            <span className="block gradient-text mt-1">现在开始</span>
           </h2>
 
           <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
-            Stop reading. Start speaking. One conversation with Axiom Tutor is worth more than
-            hours of passive studying.
+            少一点被动阅读，多一点开口练习。现在就与 Axiom Tutor 开始一次真实对话。
           </p>
 
           {/* Primary CTA */}
@@ -61,21 +60,21 @@ export function LandingCta() {
             className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-2xl bg-primary text-primary-foreground font-bold text-lg shadow-2xl shadow-primary/40 hover:shadow-primary/60 hover:brightness-110 active:scale-95 transition-all duration-200 animate-glow"
           >
             <Mic className="h-5 w-5" />
-            Start Your First Session
+            开始第一次练习
             <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
 
           <p className="mt-6 text-sm text-muted-foreground">
-            Bring your{' '}
+            使用你自己的{' '}
             <a
-              href="https://aistudio.google.com/app/apikey"
+              href="https://bailian.console.aliyun.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-4 hover:text-primary/80"
             >
-              Qwen API key
+              Qwen API Key
             </a>{' '}
-            — no credit card needed.
+            ，无需绑定信用卡。
           </p>
         </motion.div>
       </div>

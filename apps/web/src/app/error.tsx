@@ -23,33 +23,33 @@ export default function Error({ error, reset }: ErrorProps) {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <CardTitle className="font-outfit text-2xl font-bold text-destructive">
-            Something went wrong
+            出现错误
           </CardTitle>
           <CardDescription className="font-sans text-xs">
-            An unexpected error occurred in the application.
+            应用遇到了意外错误。
           </CardDescription>
         </CardHeader>
 
         <CardContent className="pt-6 space-y-4">
           <div className="p-3 rounded-lg bg-secondary/50 border border-border font-mono text-[11px] text-muted-foreground overflow-auto max-h-32 leading-relaxed">
-            {error?.message || 'Unknown application rendering error'}
+            {error?.message || '未知的应用渲染错误'}
           </div>
           <p className="text-xs text-muted-foreground text-center">
-            You can try to recover by resetting the page segment or reloading the application.
+            请尝试重新加载当前内容或刷新页面。
           </p>
         </CardContent>
 
         <CardFooter className="flex flex-col sm:flex-row gap-2 justify-center pt-4 border-t border-border/40">
           <Button onClick={() => reset()} className="font-outfit gap-2 w-full sm:w-auto">
             <RefreshCw className="h-4 w-4" />
-            Try Again
+            重试
           </Button>
           <Button
             variant="outline"
             onClick={() => window.location.reload()}
             className="font-outfit w-full sm:w-auto"
           >
-            Reload Page
+            刷新页面
           </Button>
         </CardFooter>
       </Card>

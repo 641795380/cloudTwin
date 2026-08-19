@@ -32,7 +32,7 @@ export default function ConversationPaneContainer({
       {/* Card Header matching status style */}
       <CardHeader className="pb-2 flex flex-row items-center justify-between shrink-0 border-b border-border/10 py-3 px-4">
         <CardTitle className="text-xs font-bold text-muted-foreground/80 font-outfit uppercase tracking-wider">
-          Conversation
+          对话记录
         </CardTitle>
         <MoreHorizontal className="size-4 text-muted-foreground/60 cursor-pointer hover:text-foreground transition-colors" />
       </CardHeader>
@@ -48,8 +48,8 @@ export default function ConversationPaneContainer({
             <div className="size-12 rounded-full bg-primary/5 border border-primary/10 flex items-center justify-center text-primary/60">
               <Sparkles className="size-5" />
             </div>
-            <p className="font-outfit font-medium text-sm">No conversation history yet.</p>
-            <p className="text-xs max-w-xs font-sans leading-relaxed">Start speaking to open the dialog loop with the AI language examiner.</p>
+            <p className="font-outfit font-medium text-sm">暂无对话记录</p>
+            <p className="text-xs max-w-xs font-sans leading-relaxed">开始讲话，与 AI 语言教练进行练习。</p>
           </div>
         ) : (
           messages.map((message) => {
@@ -67,7 +67,7 @@ export default function ConversationPaneContainer({
                   <span className={`font-black font-outfit mr-2 select-none ${
                     isTutor ? 'text-primary' : 'text-foreground/90'
                   }`}>
-                    {isTutor ? 'Tutor:' : 'Student:'}
+                    {isTutor ? 'AI：' : '你：'}
                   </span>
                   {isTutor ? (
                     <span className="text-foreground/85 font-sans">{message.text}</span>
@@ -80,7 +80,7 @@ export default function ConversationPaneContainer({
                 {hasCorrections && (
                   <div className="rounded-xl border border-destructive/15 bg-destructive/5 dark:bg-destructive/10 p-3.5 flex flex-col gap-3.5 border-l-4 border-l-destructive/60 mt-1">
                     <p className="text-[10px] uppercase tracking-wider font-bold text-destructive/90 flex items-center gap-1.5">
-                      <AlertTriangle className="size-3.5" /> Grammar Corrections Detailed List
+                      <AlertTriangle className="size-3.5" /> 语法纠错详情
                     </p>
                     <div className="flex flex-col gap-3">
                       {message.corrections!.map((c, idx) => (
@@ -110,7 +110,7 @@ export default function ConversationPaneContainer({
                   <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 flex items-center gap-2 mt-1">
                     <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
-                      Grammar checked — no issues found in this response.
+                      语法检查完成，本次表达未发现问题。
                     </p>
                   </div>
                 )}
@@ -122,7 +122,7 @@ export default function ConversationPaneContainer({
                     {message.vocabularySuggestions && message.vocabularySuggestions.length > 0 && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
                         <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground flex items-center gap-1.5 shrink-0">
-                          <BookOpen className="size-3" /> Vocabulary:
+                          <BookOpen className="size-3" /> 词汇建议：
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {message.vocabularySuggestions.map((suggestion, idx) => (
@@ -137,7 +137,7 @@ export default function ConversationPaneContainer({
                                 {suggestion.original} → {suggestion.suggestion}
                               </Badge>
                               <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2.5 rounded-lg border border-border bg-popover text-popover-foreground shadow-xl text-xs opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-200 z-50">
-                                <span className="font-bold text-primary block mb-0.5">Use in Context:</span>
+                                <span className="font-bold text-primary block mb-0.5">场景示例：</span>
                                 <span className="text-muted-foreground block leading-relaxed italic">"{suggestion.context}"</span>
                               </span>
                             </span>
@@ -150,7 +150,7 @@ export default function ConversationPaneContainer({
                     {message.pronunciationTips && message.pronunciationTips.length > 0 && (
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground flex items-center gap-1.5 shrink-0">
-                          <Volume2 className="size-3" /> Pronunciation:
+                          <Volume2 className="size-3" /> 发音建议：
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {message.pronunciationTips.map((tip, idx) => {
@@ -168,15 +168,15 @@ export default function ConversationPaneContainer({
                                       : 'bg-secondary/40 hover:bg-orange-500/10 border-orange-500/20 text-orange-500 dark:text-orange-400'
                                   }`}
                                   onClick={() => speakWord(tip.word)}
-                                  title="Click to hear pronunciation"
+                                  title="点击收听发音"
                                 >
                                   <Volume2 className={`size-2.5 shrink-0 ${isSpeaking ? 'animate-bounce' : ''}`} />
                                   {tip.word}
                                 </Badge>
                                 <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2.5 rounded-lg border border-border bg-popover text-popover-foreground shadow-xl text-xs opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-200 z-50">
-                                  <span className="font-bold text-orange-500 block mb-0.5">Tip:</span>
+                                  <span className="font-bold text-orange-500 block mb-0.5">提示：</span>
                                   <span className="text-muted-foreground block leading-relaxed">{tip.tip}</span>
-                                  <span className="text-[10px] text-primary/70 block mt-1 font-semibold">💡 Click word to hear pronunciation</span>
+                                  <span className="text-[10px] text-primary/70 block mt-1 font-semibold">💡 点击单词收听发音</span>
                                 </span>
                               </span>
                             );
@@ -194,7 +194,7 @@ export default function ConversationPaneContainer({
         {/* Processing Indicator */}
         {isProcessing && (
           <div className="flex gap-3 items-center mt-2 animate-fade-in">
-            <span className="font-black font-outfit text-primary select-none text-sm md:text-base">Tutor:</span>
+            <span className="font-black font-outfit text-primary select-none text-sm md:text-base">AI：</span>
             <div className="flex gap-1 items-center">
               <span className="size-2 rounded-full bg-primary animate-bounce delay-100" />
               <span className="size-2 rounded-full bg-primary animate-bounce delay-200" />
@@ -210,7 +210,7 @@ export default function ConversationPaneContainer({
           <Paperclip className="size-4 text-muted-foreground/60 cursor-pointer hover:text-primary transition-colors shrink-0" />
           <input 
             type="text" 
-            placeholder="Voice practice active. Speak or type..." 
+            placeholder="语音练习已开启，请讲话或输入…"
             disabled={isProcessing}
             className="flex-1 bg-transparent border-none text-sm outline-none text-foreground placeholder:text-muted-foreground/50 w-full select-all font-sans"
           />

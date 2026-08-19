@@ -1,5 +1,3 @@
-import { resolve } from 'path';
-
 export default {
   displayName: 'api',
   preset: '../../jest.preset.js',
@@ -17,6 +15,6 @@ export default {
   coverageDirectory: '../../coverage/apps/api',
   testEnvironment: 'node',
   moduleNameMapper: {
-    '@language-tutor/shared-types': resolve(__dirname, '../../libs/shared-types/src/index.ts'),
+    '@language-tutor/shared-types': '<rootDir>/../../libs/shared-types/src/index.ts',
   },
 };

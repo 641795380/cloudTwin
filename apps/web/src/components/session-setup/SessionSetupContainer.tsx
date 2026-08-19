@@ -49,20 +49,20 @@ const VOICES = [
   {
     value: "en-GB-SoniaNeural",
     label: "Sonia",
-    accent: "UK Female",
+    accent: "英式女声",
     flag: "🇬🇧",
   },
-  { value: "en-GB-RyanNeural", label: "Ryan", accent: "UK Male", flag: "🇬🇧" },
+  { value: "en-GB-RyanNeural", label: "Ryan", accent: "英式男声", flag: "🇬🇧" },
   {
     value: "en-AU-NatashaNeural",
     label: "Natasha",
-    accent: "AU Female",
+    accent: "澳式女声",
     flag: "🇦🇺",
   },
   {
     value: "en-IN-NeerjaNeural",
     label: "Neerja",
-    accent: "IN Female",
+    accent: "印度女声",
     flag: "🇮🇳",
   },
 ];
@@ -71,35 +71,35 @@ const MODES = [
   {
     id: "ielts" as ConversationMode,
     icon: GraduationCap,
-    label: "IELTS Speaking",
-    badge: "Academic",
+    label: "IELTS 口语",
+    badge: "学术",
     badgeColor: "bg-violet-500/15 text-violet-400 border-violet-500/30",
     description:
       "Practice Parts 1–3 with simulated exam conditions and official band score feedback.",
     accentColor: "violet",
-    features: ["Band score feedback", "Official exam format", "Timed practice"],
+    features: ["分数反馈", "官方考试形式", "计时练习"],
   },
   {
     id: "business" as ConversationMode,
     icon: Briefcase,
-    label: "Business English",
-    badge: "Professional",
+    label: "商务英语",
+    badge: "职场",
     badgeColor: "bg-blue-500/15 text-blue-400 border-blue-500/30",
     description:
       "Rehearse interviews, presentations, and team standups to master executive communication.",
     accentColor: "blue",
-    features: ["Interview roleplay", "Client scenarios", "Leadership tone"],
+    features: ["面试角色扮演", "客户场景", "管理表达"],
   },
   {
     id: "casual" as ConversationMode,
     icon: MessageCircle,
-    label: "Casual Chat",
-    badge: "Social",
+    label: "日常对话",
+    badge: "社交",
     badgeColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
     description:
       "Build fluency through natural conversations about travel, culture, hobbies, and daily life.",
     accentColor: "emerald",
-    features: ["Natural dialogue", "No pressure", "Fun topics"],
+    features: ["自然对话", "轻松练习", "趣味话题"],
   },
 ];
 
@@ -176,27 +176,26 @@ export default function SessionSetupContainer({
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/25 text-primary mb-6 shadow-sm">
           <Sparkles className="h-3.5 w-3.5 animate-pulse-slow" />
           <span className="text-xs font-bold uppercase tracking-widest font-outfit">
-            Powered by Qwen Audio
+            由 Qwen Audio 驱动
           </span>
         </div>
 
         {/* Heading */}
         <h1 className="text-5xl sm:text-6xl md:text-7xl font-black tracking-tight font-outfit mb-5 leading-[1.05]">
-          <span className="gradient-text">Speak Fluent.</span>
+          <span className="gradient-text">自信开口，</span>
           <br />
-          <span className="text-foreground/90">Think Confident.</span>
+          <span className="text-foreground/90">流畅表达。</span>
         </h1>
 
         <p className="text-muted-foreground text-lg md:text-xl max-w-xl mx-auto font-sans leading-relaxed">
-          Your real-time AI conversation partner for IELTS, Business, and
-          everyday English fluency.
+          面向 IELTS、商务和日常英语场景的实时 AI 对话伙伴。
         </p>
 
         {/* Stats row */}
         <div className="flex items-center justify-center gap-6 mt-8 flex-wrap">
           {[
             { icon: Mic, label: "Real-time Voice" },
-            { icon: Award, label: "Band Score Feedback" },
+            { icon: Award, label: "评分反馈" },
             { icon: Globe, label: "6 Accent Voices" },
           ].map(({ icon: Icon, label }) => (
             <div
@@ -221,7 +220,7 @@ export default function SessionSetupContainer({
               id="mode-heading"
               className="text-lg font-bold font-outfit text-foreground"
             >
-              Choose Your Training Mode
+              选择练习模式
             </h2>
           </div>
 
@@ -316,7 +315,7 @@ export default function SessionSetupContainer({
                 id="scenario-heading"
                 className="text-lg font-bold font-outfit text-foreground"
               >
-                Configure Your Scenario
+                配置练习场景
               </h2>
             </div>
 
@@ -327,7 +326,7 @@ export default function SessionSetupContainer({
                     htmlFor="ielts-part"
                     className="text-sm font-semibold text-foreground"
                   >
-                    Select Exam Part
+                    选择考试部分
                   </Label>
                   <Select
                     value={scenario}
@@ -337,17 +336,17 @@ export default function SessionSetupContainer({
                       id="ielts-part"
                       className="w-full bg-background/60 border-border/60 h-11 rounded-xl"
                     >
-                      <SelectValue placeholder="Choose a part" />
+                      <SelectValue placeholder="请选择" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="ielts-part-1">
-                        Part 1 — Introduction & Familiar Topics
+                        Part 1 — 自我介绍与熟悉话题
                       </SelectItem>
                       <SelectItem value="ielts-part-2">
-                        Part 2 — Individual Long Turn (Cue Card)
+                        Part 2 — 个人陈述（话题卡）
                       </SelectItem>
                       <SelectItem value="ielts-part-3">
-                        Part 3 — Two-Way Analytical Discussion
+                        Part 3 — 双向深入讨论
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -368,7 +367,7 @@ export default function SessionSetupContainer({
                     htmlFor="business-scenario"
                     className="text-sm font-semibold text-foreground"
                   >
-                    Select Business Scenario
+                    选择商务场景
                   </Label>
                   <Select
                     value={scenario}
@@ -378,7 +377,7 @@ export default function SessionSetupContainer({
                       id="business-scenario"
                       className="w-full bg-background/60 border-border/60 h-11 rounded-xl"
                     >
-                      <SelectValue placeholder="Choose a scenario" />
+                      <SelectValue placeholder="请选择场景" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="job-interview">
@@ -409,7 +408,7 @@ export default function SessionSetupContainer({
                     htmlFor="casual-topic"
                     className="text-sm font-semibold text-foreground"
                   >
-                    Choose a Conversation Topic
+                    选择对话话题
                   </Label>
                   <Select
                     value={scenario}
@@ -419,7 +418,7 @@ export default function SessionSetupContainer({
                       id="casual-topic"
                       className="w-full bg-background/60 border-border/60 h-11 rounded-xl"
                     >
-                      <SelectValue placeholder="Choose a topic" />
+                      <SelectValue placeholder="请选择话题" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="general-chitchat">
@@ -456,7 +455,7 @@ export default function SessionSetupContainer({
               id="settings-heading"
               className="text-lg font-bold font-outfit text-foreground"
             >
-              Settings & Voice
+              设置与语音
             </h2>
           </div>
 
@@ -474,12 +473,12 @@ export default function SessionSetupContainer({
                   Qwen API Key
                 </Label>
                 <a
-                  href="https://aistudio.google.com/"
+                  href="https://bailian.console.aliyun.com/"
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs text-primary hover:text-primary/80 font-semibold underline-offset-4 hover:underline transition-colors"
                 >
-                  Get a free key →
+                  获取 API Key →
                 </a>
               </div>
               <div className="relative">
@@ -488,14 +487,14 @@ export default function SessionSetupContainer({
                   type={showKey ? "text" : "password"}
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="AIzaSy..."
+                  placeholder="sk-..."
                   className="pr-11 font-mono text-sm h-11 rounded-xl bg-background/60 border-border/60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey(!showKey)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label={showKey ? "Hide API key" : "Show API key"}
+                  aria-label={showKey ? "隐藏 API Key" : "显示 API Key"}
                 >
                   {showKey ? (
                     <EyeOff className="h-4 w-4" />
@@ -522,7 +521,7 @@ export default function SessionSetupContainer({
                 <div className="p-1.5 rounded-lg bg-primary/10">
                   <Volume2 className="h-3.5 w-3.5 text-primary" />
                 </div>
-                Tutor Voice & Accent
+                AI 语音与口音
               </Label>
               <Select
                 value={voice}
@@ -541,7 +540,7 @@ export default function SessionSetupContainer({
                       </span>
                     </span>
                   ) : (
-                    <SelectValue placeholder="Select accent voice" />
+                    <SelectValue placeholder="选择语音" />
                   )}
                 </SelectTrigger>
                 <SelectContent>
@@ -574,7 +573,7 @@ export default function SessionSetupContainer({
             variant="destructive"
             className="animate-shake rounded-xl border-destructive/40 bg-destructive/5"
           >
-            <AlertTitle className="font-bold">Cannot Start Session</AlertTitle>
+            <AlertTitle className="font-bold">无法开始会话</AlertTitle>
             <AlertDescription>{errorMsg}</AlertDescription>
           </Alert>
         )}
@@ -605,12 +604,12 @@ export default function SessionSetupContainer({
             {isStarting ? (
               <>
                 <div className="h-4 w-4 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
-                Launching…
+                正在启动…
               </>
             ) : (
               <>
                 <Play className="h-5 w-5 fill-current" />
-                Start Speaking Session
+                开始口语练习
                 <ChevronRight className="h-4 w-4 opacity-70" />
               </>
             )}

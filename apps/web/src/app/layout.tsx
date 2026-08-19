@@ -4,9 +4,9 @@ import './globals.css';
 import { ThemeProvider } from '../components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Language Tutor — AI-Powered Speaking Partner',
+  title: 'Axiom Tutor — AI 口语陪练',
   description:
-    'Real-time conversational language tutor for IELTS Speaking prep, Business English, and Casual practice. Powered by Qwen AI.',
+    '基于 Qwen AI 的浏览器口语陪练，支持 IELTS、商务英语和日常对话练习。',
   icons: {
     icon: '/favicon.png',
     apple: '/apple-icon.png',
@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full font-sans">
+    <html lang="zh-CN" suppressHydrationWarning className="h-full font-sans">
       <body className="h-full font-sans antialiased">
         <ThemeProvider
           attribute="class"

@@ -6,9 +6,9 @@ import { Zap, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Modes', href: '#features' },
+  { label: '功能', href: '#features' },
+  { label: '使用方法', href: '#how-it-works' },
+  { label: '练习模式', href: '#features' },
 ];
 
 export function LandingNav() {
@@ -42,7 +42,7 @@ export function LandingNav() {
               Axiom Tutor
             </span>
             <span className="text-[10px] font-medium text-muted-foreground leading-none mt-0.5 tracking-wide uppercase">
-              AI Speaking Coach
+              AI 口语教练
             </span>
           </div>
         </Link>
@@ -74,7 +74,7 @@ export function LandingNav() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-md shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 transition-all duration-200"
             id="nav-cta"
           >
-            Start Free
+            免费开始
           </Link>
         </div>
       </div>

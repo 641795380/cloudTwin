@@ -87,6 +87,6 @@ describe('ConversationPaneContainer', () => {
   it('renders empty state placeholder when history is empty', () => {
     render(<ConversationPaneContainer messages={[]} />);
 
-    expect(screen.getByText(/No conversation history yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/暂无对话记录/i)).toBeInTheDocument();
   });
 });

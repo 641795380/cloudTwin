@@ -8,13 +8,13 @@ const steps = [
   {
     number: '01',
     icon: <KeyRound className="h-6 w-6" />,
-    title: 'Add Your Qwen API Key',
+    title: '添加 Qwen API Key',
     description:
-      'Create an Alibaba Cloud Model Studio API key. Paste it into the session setup — it stays in your browser and is only forwarded for Qwen requests.',
+      '在阿里云百炼创建 API Key，并粘贴到会话设置中。Key 仅保存在浏览器并用于 Qwen 请求。',
     accent: 'from-violet-500 to-purple-600',
     detail: (
       <div className="mt-4 glass rounded-2xl px-4 py-3 border border-border/40 font-mono text-xs text-muted-foreground">
-        <span className="text-primary">API_KEY</span> = <span className="text-emerald-400">AIzaSy••••••••••••••••••</span>
+        <span className="text-primary">API_KEY</span> = <span className="text-emerald-400">sk-••••••••••••••••••</span>
         <span className="animate-pulse ml-1 text-foreground">|</span>
       </div>
     ),
@@ -22,9 +22,9 @@ const steps = [
   {
     number: '02',
     icon: <Mic className="h-6 w-6" />,
-    title: 'Choose Your Mode & Scenario',
+    title: '选择模式与场景',
     description:
-      'Select from IELTS Speaking, Business English, or Casual conversation. Set a scenario topic and preferred AI voice — then hit Start.',
+      '选择 IELTS、商务英语或日常对话，设置练习场景和偏好的 AI 声音后即可开始。',
     accent: 'from-blue-500 to-cyan-500',
     detail: (
       <div className="mt-4 flex flex-wrap gap-2">
@@ -42,23 +42,23 @@ const steps = [
   {
     number: '03',
     icon: <BrainCircuit className="h-6 w-6" />,
-    title: 'Have a Real Conversation',
+    title: '开始真实对话',
     description:
-      'Speak naturally. Qwen AI listens, responds, corrects your grammar, and offers pronunciation tips inline.',
+      '自然开口即可。Qwen AI 会理解并回复，同时提供语法和发音建议。',
     accent: 'from-emerald-500 to-teal-500',
     detail: (
       <div className="mt-4 space-y-2">
         <div className="flex gap-2 items-start">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
-          <span className="text-xs text-muted-foreground">✓ Real-time grammar corrections inline</span>
+          <span className="text-xs text-muted-foreground">✓ 对话内实时语法纠正</span>
         </div>
         <div className="flex gap-2 items-start">
           <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
-          <span className="text-xs text-muted-foreground">✓ Clickable pronunciation audio badges</span>
+          <span className="text-xs text-muted-foreground">✓ 可点击播放的发音提示</span>
         </div>
         <div className="flex gap-2 items-start">
           <div className="w-1.5 h-1.5 rounded-full bg-violet-400 mt-1.5 flex-shrink-0" />
-          <span className="text-xs text-muted-foreground">✓ Contextual vocabulary suggestions</span>
+          <span className="text-xs text-muted-foreground">✓ 结合上下文的词汇建议</span>
         </div>
       </div>
     ),
@@ -66,16 +66,16 @@ const steps = [
   {
     number: '04',
     icon: <BarChart3 className="h-6 w-6" />,
-    title: 'Review Your Performance',
+    title: '查看练习表现',
     description:
-      'After the session, get a full AI-generated report covering fluency, grammar accuracy, vocabulary range, and IELTS band estimates.',
+      '会话结束后查看 AI 生成的报告，包括流利度、语法准确度、词汇范围和 IELTS 分数预估。',
     accent: 'from-orange-500 to-amber-500',
     detail: (
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[
-          { label: 'Band Score', val: '7.0', icon: '🏆' },
-          { label: 'Fluency', val: '82%', icon: '🎙️' },
-          { label: 'Grammar', val: '75%', icon: '📝' },
+          { label: '分数', val: '7.0', icon: '🏆' },
+          { label: '流利度', val: '82%', icon: '🎙️' },
+          { label: '语法', val: '75%', icon: '📝' },
         ].map((s) => (
           <div
             key={s.label}
@@ -114,14 +114,14 @@ export function LandingHowItWorks() {
           className="text-center mb-20"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase font-outfit mb-5">
-            How It Works
+            使用方法
           </div>
           <h2 className="text-4xl sm:text-5xl font-black font-outfit tracking-tight mb-4">
-            From Zero to{' '}
-            <span className="gradient-text">Fluent in 4 Steps</span>
+            只需四步，{' '}
+            <span className="gradient-text">开始口语练习</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            No complicated onboarding. Just you, your voice, and an AI that actually helps.
+            无需复杂配置，用你的声音直接与 AI 开始练习。
           </p>
         </motion.div>
 

@@ -7,6 +7,8 @@
 
 ## Status
 
+> **PARTIAL（Phase 0 复核）**：后端 SSE endpoint 已存在，但当前只在完整生成后发送单个 `complete` 事件，前端未消费该 endpoint。这是 SSE transport，不是真实 token streaming。
+
 - **Priority**: P1
 - **Effort**: M
 - **Risk**: LOW

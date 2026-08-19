@@ -9,7 +9,6 @@
     "lint": "eslint src --ext ts"
   },
   "dependencies": {
-    "@google/genai": "^2.8.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/config": "^3.0.0",

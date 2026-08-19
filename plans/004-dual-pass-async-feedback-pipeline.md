@@ -7,6 +7,8 @@
 
 ## Status
 
+> **PARTIAL（Phase 0 复核）**：后端 `chat-fast` 与 `chat-feedback` 接口已存在，但前端仍使用完整 `/chat` 链路，dual-pass 尚未完成端到端集成。本阶段不继续性能优化。
+
 - **Priority**: P1
 - **Effort**: M
 - **Risk**: LOW

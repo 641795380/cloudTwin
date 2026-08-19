@@ -117,8 +117,8 @@ describe('TutorSessionContainer', () => {
     // Check mode badge and setup details
     expect(screen.getByText('ielts')).toBeInTheDocument();
     expect(screen.getByText('ielts part 1')).toBeInTheDocument();
-    expect(screen.getByText(/Show Grammar Feedback/i)).toBeInTheDocument();
-    expect(screen.getByText(/No conversation history yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/显示语言反馈/i)).toBeInTheDocument();
+    expect(screen.getByText(/暂无对话记录/i)).toBeInTheDocument();
   });
 
   it('triggers onBackToSetup when Exit button is clicked', () => {
@@ -131,7 +131,7 @@ describe('TutorSessionContainer', () => {
       />
     );
 
-    const exitBtn = screen.getByRole('button', { name: /Exit Setup/i });
+    const exitBtn = screen.getByRole('button', { name: /返回设置/i });
     fireEvent.click(exitBtn);
     expect(handleBack).toHaveBeenCalled();
   });
@@ -150,7 +150,7 @@ describe('TutorSessionContainer', () => {
     );
 
     // Click microphone to simulate sending voice which adds messages
-    const micButton = screen.getByRole('button', { name: /start recording/i });
+    const micButton = screen.getByRole('button', { name: /开始录音/i });
     
     // Simulate recording start
     await act(async () => {
@@ -177,10 +177,10 @@ describe('TutorSessionContainer', () => {
 
     // Wait for API and check if End & Evaluate is enabled
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /End & Evaluate/i })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: /结束并评估/i })).not.toBeDisabled();
     });
 
-    const evaluateBtn = screen.getByRole('button', { name: /End & Evaluate/i });
+    const evaluateBtn = screen.getByRole('button', { name: /结束并评估/i });
     fireEvent.click(evaluateBtn);
     expect(handleEnd).toHaveBeenCalled();
   });

@@ -54,11 +54,11 @@ describe('EvaluationDashboardContainer', () => {
     );
 
     // Expect loading skeletons initially
-    expect(screen.queryByText('Speaking Performance Report')).not.toBeInTheDocument();
+    expect(screen.queryByText('口语表现报告')).not.toBeInTheDocument();
 
     // Wait for fetch to resolve and data to render
     await waitFor(() => {
-      expect(screen.getByText('Speaking Performance Report')).toBeInTheDocument();
+      expect(screen.getByText('口语表现报告')).toBeInTheDocument();
     });
 
     // Check if scores are displayed
@@ -82,7 +82,7 @@ describe('EvaluationDashboardContainer', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Analysis Failed')).toBeInTheDocument();
+      expect(screen.getByText('分析失败')).toBeInTheDocument();
     });
     expect(screen.getByText('Network disconnected')).toBeInTheDocument();
   });
@@ -104,10 +104,10 @@ describe('EvaluationDashboardContainer', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Speaking Performance Report')).toBeInTheDocument();
+      expect(screen.getByText('口语表现报告')).toBeInTheDocument();
     });
 
-    const restartBtn = screen.getByRole('button', { name: /New Session/i });
+    const restartBtn = screen.getByRole('button', { name: /新建会话/i });
     fireEvent.click(restartBtn);
 
     expect(handleRestart).toHaveBeenCalled();

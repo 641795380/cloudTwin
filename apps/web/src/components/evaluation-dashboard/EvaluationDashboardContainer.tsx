@@ -107,11 +107,11 @@ export default function EvaluationDashboardContainer({
         <div className="w-16 h-16 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
           <AlertTriangle className="h-8 w-8" />
         </div>
-        <h2 className="font-outfit text-2xl font-bold">Analysis Failed</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">{error || 'Unknown error occurred.'}</p>
+        <h2 className="font-outfit text-2xl font-bold">分析失败</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">{error || '发生未知错误。'}</p>
         <Button onClick={onRestart} className="font-outfit">
           <RotateCcw className="h-4 w-4 mr-2" />
-          Restart Session
+          重新开始
         </Button>
       </div>
     );
@@ -125,10 +125,10 @@ export default function EvaluationDashboardContainer({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   const categories = [
-    { name: 'Fluency & Coherence', score: report.fluencyScore, desc: 'Flow of speech, hesitations, structuring.' },
-    { name: 'Lexical Resource', score: report.vocabularyScore, desc: 'Vocabulary variety, suitability, upgrades.' },
-    { name: 'Grammatical Range', score: report.grammarScore, desc: 'Syntax accuracy, complexity, tenses.' },
-    { name: 'Pronunciation', score: report.pronunciationScore, desc: 'Intonation, stress patterns, clarity.' },
+    { name: '流利度与连贯性', score: report.fluencyScore, desc: '表达流畅度、停顿和结构。' },
+    { name: '词汇资源', score: report.vocabularyScore, desc: '词汇丰富度、适用性和表达升级。' },
+    { name: '语法范围', score: report.grammarScore, desc: '句法准确性、复杂度和时态。' },
+    { name: '发音', score: report.pronunciationScore, desc: '语调、重音和清晰度。' },
   ];
 
   return (
@@ -164,10 +164,10 @@ export default function EvaluationDashboardContainer({
         <div>
           <h1 className="text-2xl sm:text-3xl font-black font-outfit bg-gradient-to-r from-primary to-indigo-500 bg-clip-text text-transparent flex items-center gap-2">
             <Trophy className="h-7 w-7 text-primary" />
-            Speaking Performance Report
+            口语表现报告
           </h1>
           <p className="text-muted-foreground text-xs font-sans mt-1">
-            Official evaluation compiled by AI examiner based on {history.length} speaking turns.
+            AI 根据 {history.length} 轮对话生成的综合评估。
           </p>
         </div>
 
@@ -179,7 +179,7 @@ export default function EvaluationDashboardContainer({
             className="flex-1 sm:flex-initial font-outfit gap-1.5"
           >
             <Printer className="h-4 w-4" />
-            Export PDF
+            导出 PDF
           </Button>
           <Button 
             size="sm" 
@@ -187,7 +187,7 @@ export default function EvaluationDashboardContainer({
             className="flex-1 sm:flex-initial font-outfit gap-1.5 shadow-md shadow-primary/5"
           >
             <RotateCcw className="h-4 w-4" />
-            New Session
+            新建会话
           </Button>
         </div>
       </div>
@@ -197,8 +197,8 @@ export default function EvaluationDashboardContainer({
         {/* Ring Chart displaying Overall Band */}
         <Card className="md:col-span-1 border-border/30 bg-card/25 backdrop-blur-sm print-card">
           <CardHeader className="text-center pb-2">
-            <CardTitle className="font-outfit text-lg font-bold">Overall Rating</CardTitle>
-            <CardDescription className="text-xs">IELTS equivalent scoring</CardDescription>
+            <CardTitle className="font-outfit text-lg font-bold">综合评分</CardTitle>
+            <CardDescription className="text-xs">IELTS 等效评分</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center p-6 relative">
             <div className="relative w-36 h-36 flex items-center justify-center mb-4">
@@ -226,12 +226,12 @@ export default function EvaluationDashboardContainer({
               {/* Score text in middle */}
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-outfit font-black text-4xl leading-none">{report.overallBand.toFixed(1)}</span>
-                <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mt-1">Band Score</span>
+                <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mt-1">分数</span>
               </div>
             </div>
             
             <Badge className="font-outfit bg-primary/10 border-primary/20 text-primary py-1 px-3">
-              {report.overallBand >= 7.5 ? 'Advanced Speaker' : report.overallBand >= 6.0 ? 'Competent Speaker' : 'Developing Speaker'}
+              {report.overallBand >= 7.5 ? '高级表达者' : report.overallBand >= 6.0 ? '熟练表达者' : '成长中表达者'}
             </Badge>
           </CardContent>
         </Card>
@@ -240,9 +240,9 @@ export default function EvaluationDashboardContainer({
         <Card className="md:col-span-2 border-border/30 bg-card/25 backdrop-blur-sm print-card">
           <CardHeader>
             <CardTitle className="font-outfit text-lg font-bold flex items-center gap-1.5">
-              <TrendingUp className="h-5 w-5 text-primary" /> Scoring Categories
+              <TrendingUp className="h-5 w-5 text-primary" /> 评分维度
             </CardTitle>
-            <CardDescription className="text-xs">Breakdown across language assessment rubrics</CardDescription>
+            <CardDescription className="text-xs">各项语言能力的评分明细</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {categories.map((cat, idx) => (
@@ -271,7 +271,7 @@ export default function EvaluationDashboardContainer({
       <Card className="border-border/30 bg-card/25 backdrop-blur-sm print-card">
         <CardHeader>
           <CardTitle className="font-outfit text-lg font-bold flex items-center gap-1.5">
-            <FileText className="h-5 w-5 text-primary" /> Assessor's Feedback
+            <FileText className="h-5 w-5 text-primary" /> 评估反馈
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -286,9 +286,9 @@ export default function EvaluationDashboardContainer({
         <Card className="border-border/30 bg-card/25 backdrop-blur-sm print-card">
           <CardHeader>
             <CardTitle className="font-outfit text-lg font-bold flex items-center gap-1.5 text-destructive">
-              <AlertTriangle className="h-5 w-5 fill-destructive/10" /> Common Mistakes
+              <AlertTriangle className="h-5 w-5 fill-destructive/10" /> 常见问题
             </CardTitle>
-            <CardDescription className="text-xs">Top issues identified across spelling, grammar, and pronunciation</CardDescription>
+            <CardDescription className="text-xs">识别出的主要拼写、语法和发音问题</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-3">
@@ -310,9 +310,9 @@ export default function EvaluationDashboardContainer({
         <Card className="border-border/30 bg-card/25 backdrop-blur-sm print-card">
           <CardHeader>
             <CardTitle className="font-outfit text-lg font-bold flex items-center gap-1.5 text-emerald-500">
-              <BookOpen className="h-5 w-5 text-emerald-500" /> Improvement Suggestions
+              <BookOpen className="h-5 w-5 text-emerald-500" /> 改进建议
             </CardTitle>
-            <CardDescription className="text-xs">Original sentences vs native rephrasing guide</CardDescription>
+            <CardDescription className="text-xs">原表达与更自然表达的对比</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {report.exampleImprovements.map((imp, idx) => (
@@ -320,7 +320,7 @@ export default function EvaluationDashboardContainer({
                 {/* Original */}
                 <div className="bg-destructive/5 p-4 border-b md:border-b-0 md:border-r border-border/20">
                   <div className="flex items-center gap-1.5 text-xs text-destructive uppercase font-bold tracking-wider mb-2 font-outfit">
-                    <AlertTriangle className="h-3.5 w-3.5" /> What You Said:
+                    <AlertTriangle className="h-3.5 w-3.5" /> 你的表达：
                   </div>
                   <p className="text-sm italic text-foreground/80 leading-relaxed font-sans">
                     "{imp.original}"
@@ -329,7 +329,7 @@ export default function EvaluationDashboardContainer({
                 {/* Improved */}
                 <div className="bg-emerald-500/5 p-4">
                   <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider mb-2 font-outfit">
-                    <CheckCircle className="h-3.5 w-3.5" /> Native Rephrasing:
+                    <CheckCircle className="h-3.5 w-3.5" /> 更自然的表达：
                   </div>
                   <p className="text-sm font-semibold text-foreground/95 leading-relaxed font-sans">
                     "{imp.improved}"
@@ -343,8 +343,8 @@ export default function EvaluationDashboardContainer({
 
       {/* Print-only Footer details */}
       <div className="hidden print:block text-center text-[10px] text-muted-foreground border-t border-border/20 pt-4 mt-8">
-        <p>Axiom Language Tutor Report — Generated on {new Date().toLocaleDateString()}</p>
-        <p className="mt-1">Analyze and master language patterns with Qwen AI.</p>
+        <p>Axiom Tutor 报告 — 生成于 {new Date().toLocaleDateString('zh-CN')}</p>
+        <p className="mt-1">使用 Qwen AI 分析并掌握语言表达模式。</p>
       </div>
     </div>
   );

@@ -1,170 +1,137 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ConfigService } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import { AI_MODEL_PROVIDER, AiModelProvider } from '../ai/ai-model.provider';
+import {
+  SPEECH_SYNTHESIS_PROVIDER,
+  SpeechSynthesisProvider,
+} from '../speech/speech-synthesis.provider';
 import { TutorService } from './tutor.service';
-import { GoogleGenAI } from '@google/genai';
-import { MsEdgeTTS } from 'msedge-tts';
-
-// Mock external SDKs
-jest.mock('@google/genai');
-jest.mock('msedge-tts');
 
 describe('TutorService', () => {
+  const aiModel: jest.Mocked<AiModelProvider> = {
+    generateText: jest.fn(),
+    generateStructured: jest.fn(),
+    generateWithAudio: jest.fn(),
+  };
+  const speech: jest.Mocked<SpeechSynthesisProvider> = {
+    synthesize: jest.fn(),
+  };
   let service: TutorService;
-  let mockGoogleGenAI: any;
-  let mockMsEdgeTTS: any;
 
   beforeEach(async () => {
-    const mockConfigService = {
-      get: jest.fn().mockImplementation((key: string) => {
-        if (key === 'GEMINI_API_KEY') return 'test-gemini-key';
-        return null;
-      }),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
+    jest.resetAllMocks();
+    const module = await Test.createTestingModule({
       providers: [
         TutorService,
-        { provide: ConfigService, useValue: mockConfigService },
+        { provide: AI_MODEL_PROVIDER, useValue: aiModel },
+        { provide: SPEECH_SYNTHESIS_PROVIDER, useValue: speech },
       ],
     }).compile();
-
-    service = module.get<TutorService>(TutorService);
-
-    mockGoogleGenAI = GoogleGenAI as jest.MockedClass<typeof GoogleGenAI>;
-    mockMsEdgeTTS = MsEdgeTTS as jest.MockedClass<typeof MsEdgeTTS>;
+    service = module.get(TutorService);
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
+  it('passes audio, history, key, and voice through the providers', async () => {
+    aiModel.generateWithAudio.mockResolvedValue({
+      userTranscript: 'Hi',
+      correctedTranscript: 'Hi',
+      corrections: [],
+      vocabularySuggestions: [],
+      pronunciationTips: [],
+      tutorText: 'Tell me about your experience.',
+    });
+    speech.synthesize.mockResolvedValue('audio-base64');
+
+    const result = await service.processChat(
+      {
+        audioBase64: 'input-audio',
+        mimeType: 'audio/webm',
+        history: [{ role: 'tutor', text: 'Welcome.' }],
+        mode: 'business',
+        scenario: 'job-interview',
+        voice: 'en-GB-SoniaNeural',
+      },
+      'test-key',
+    );
+
+    expect(aiModel.generateWithAudio).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiKey: 'test-key',
+        audioBase64: 'input-audio',
+        history: [{ role: 'assistant', text: 'Welcome.' }],
+      }),
+    );
+    expect(speech.synthesize).toHaveBeenCalledWith(
+      'Tell me about your experience.',
+      'en-GB-SoniaNeural',
+    );
+    expect(result.audioBase64).toBe('audio-base64');
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+  it('normalizes optional feedback arrays and TTS failure', async () => {
+    aiModel.generateWithAudio.mockResolvedValue({
+      userTranscript: 'Hello',
+      correctedTranscript: '',
+      tutorText: 'Hello.',
+    } as any);
+    speech.synthesize.mockResolvedValue(null);
 
-  describe('processChat', () => {
-    it('should successfully call Gemini and Edge TTS to process a chat turn', async () => {
-      // Mock Gemini SDK response matching the TutorResponse schema
-      const mockGeminiResponse = {
-        text: JSON.stringify({
-          userTranscript: 'Hello world',
-          correctedTranscript: 'Hello world',
-          corrections: [],
-          vocabularySuggestions: [],
-          pronunciationTips: [],
-          tutorText: 'Hello! Welcome to your language class.',
-        }),
-      };
-
-      const mockGenerateContent = jest.fn().mockResolvedValue(mockGeminiResponse);
-      const mockModels = {
-        generateContent: mockGenerateContent,
-      };
-
-      mockGoogleGenAI.mockImplementation(() => {
-        return {
-          models: mockModels,
-        } as any;
-      });
-
-      // Mock MsEdgeTTS audio streaming
-      const mockAudioStream = {
-        on: jest.fn().mockImplementation((event, callback) => {
-          if (event === 'data') {
-            callback(Buffer.from('fake-mp3-bytes'));
-          }
-          if (event === 'end') {
-            callback();
-          }
-          return mockAudioStream;
-        }),
-      };
-
-      mockMsEdgeTTS.mockImplementation(() => {
-        return {
-          setMetadata: jest.fn().mockResolvedValue(undefined),
-          toStream: jest.fn().mockReturnValue({ audioStream: mockAudioStream }),
-        } as any;
-      });
-
-      const request = {
-        audioBase64: 'fake-base64',
+    const result = await service.processChat(
+      {
+        audioBase64: 'audio',
         mimeType: 'audio/webm',
         history: [],
-        mode: 'casual' as const,
-      };
+        mode: 'casual',
+      },
+      'test-key',
+    );
 
-      const result = await service.processChat(request);
+    expect(result.correctedTranscript).toBe('Hello');
+    expect(result.corrections).toEqual([]);
+    expect(result.vocabularySuggestions).toEqual([]);
+    expect(result.pronunciationTips).toEqual([]);
+    expect(result.audioBase64).toBe('');
+  });
 
-      expect(result).toBeDefined();
-      expect(result.userTranscript).toBe('Hello world');
-      expect(result.tutorText).toBe('Hello! Welcome to your language class.');
-      expect(result.audioBase64).toBe(Buffer.from('fake-mp3-bytes').toString('base64'));
-      expect(mockGenerateContent).toHaveBeenCalled();
+  it('requires an API key', async () => {
+    await expect(
+      service.processChat({
+        audioBase64: 'audio',
+        mimeType: 'audio/webm',
+        history: [],
+        mode: 'casual',
+      }),
+    ).rejects.toThrow('Qwen API key is required');
+  });
+
+  it('emits one complete SSE event', (done) => {
+    aiModel.generateWithAudio.mockResolvedValue({
+      userTranscript: 'Hello',
+      correctedTranscript: 'Hello',
+      corrections: [],
+      vocabularySuggestions: [],
+      pronunciationTips: [],
+      tutorText: 'Welcome.',
     });
+    speech.synthesize.mockResolvedValue('audio');
+    const events: any[] = [];
 
-    it('should throw BadRequestException if Gemini API key is missing', async () => {
-      const mockEmptyConfigService = {
-        get: jest.fn().mockReturnValue(undefined),
-      };
-
-      const module: TestingModule = await Test.createTestingModule({
-        providers: [
-          TutorService,
-          { provide: ConfigService, useValue: mockEmptyConfigService },
-        ],
-      }).compile();
-
-      const localService = module.get<TutorService>(TutorService);
-
-      await expect(
-        localService.processChat({
-          audioBase64: 'fake-base64',
+    service
+      .processChatStream(
+        {
+          audioBase64: 'audio',
           mimeType: 'audio/webm',
           history: [],
           mode: 'casual',
-        })
-      ).rejects.toThrow('Gemini API key is required');
-    });
-  });
-
-  describe('evaluateSession', () => {
-    it('should successfully call Gemini to evaluate conversation history', async () => {
-      const mockEvaluationResponse = {
-        text: JSON.stringify({
-          fluencyScore: 8,
-          vocabularyScore: 7.5,
-          grammarScore: 8,
-          pronunciationScore: 7,
-          overallBand: 7.5,
-          feedbackSummary: 'Great job!',
-          commonMistakes: ['using simple vocabulary'],
-          exampleImprovements: [],
-        }),
-      };
-
-      const mockGenerateContent = jest.fn().mockResolvedValue(mockEvaluationResponse);
-      const mockModels = {
-        generateContent: mockGenerateContent,
-      };
-
-      mockGoogleGenAI.mockImplementation(() => {
-        return {
-          models: mockModels,
-        } as any;
+        },
+        'test-key',
+      )
+      .subscribe({
+        next: (event) => events.push(JSON.parse(event.data as string)),
+        error: done,
+        complete: () => {
+          expect(events).toHaveLength(1);
+          expect(events[0]).toEqual(expect.objectContaining({ type: 'complete' }));
+          done();
+        },
       });
-
-      const history = [
-        { role: 'user' as const, text: 'Hello' },
-        { role: 'tutor' as const, text: 'Hi, how can I help you today?' },
-      ];
-
-      const result = await service.evaluateSession(history, 'casual');
-
-      expect(result).toBeDefined();
-      expect(result.overallBand).toBe(7.5);
-      expect(result.fluencyScore).toBe(8);
-      expect(mockGenerateContent).toHaveBeenCalled();
-    });
   });
 });

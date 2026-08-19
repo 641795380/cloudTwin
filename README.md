@@ -11,7 +11,7 @@ Language Tutor 是一个可在本地运行的实时 AI 英语口语练习应用�
 - **语音驱动对话**：浏览器录音后，由 Qwen Audio 完成语音理解、转写和回复。
 - **结构化学习反馈**：展示原文、修正句、语法解释、词汇替换和发音建议。
 - **自然语音播放**：使用 Microsoft Edge TTS 合成教师回复，支持多种英语口音。
-- **双阶段响应**：可先返回转写和教师回复，再异步加载详细反馈，减少等待感。
+- **双阶段接口预留**：后端已有快速回复与异步反馈接口，但前端尚未接入完整 dual-pass 流程。
 - **会话总结**：从流利度、词汇、语法和发音四个维度生成评分与改进建议。
 - **自带密钥**：百炼 API Key 由用户在前端设置，不需要在服务端集中托管。
 
@@ -33,7 +33,17 @@ Language Tutor 是一个可在本地运行的实时 AI 英语口语练习应用�
 
 ![日常对话模式](public/screenshots/dashboard-casual-mode.png)
 
-## 工作流程
+## 当前架构（Phase 0）
+
+当前仍是 Language Tutor 产品，已将模型调用与语音合成从业务编排中解耦，但不改变现有对话行为：
+
+```text
+用户语音 → Qwen Audio（转写 + 临时 Tutor 回复）→ Edge TTS → AI 语音播放
+```
+
+`TutorService` 负责旧模式的 prompt、history 和响应字段归一化；`QwenService` 实现中性的 `AiModelProvider`；`SpeechSynthesisService` 封装 Edge TTS。TTS 失败不会使聊天请求整体失败，前端仍可使用浏览器 SpeechSynthesis fallback。
+
+详细调用流程：
 
 ```mermaid
 sequenceDiagram
@@ -53,6 +63,14 @@ sequenceDiagram
     API-->>Web: 返回学习反馈和音频
     Web-->>User: 展示反馈并播放回复
 ```
+
+## 规划架构（尚未接入）
+
+```text
+用户语音 → ASR / Omni → 文本 → 百炼智能体 API → 文本回复 → TTS / Omni → AI 语音
+```
+
+以下能力在 Phase 0 **尚未实现**：百炼智能体、Mission、Module、Customer Persona、Coach / Customer Challenge、Cloud Knowledge Base、RAG、Memory、HR Dashboard、CloudTwin 新信息架构和 Omni migration。当前 Qwen Audio 的临时回复仍是业务大脑。
 
 ## 技术栈
 
@@ -83,8 +101,8 @@ language-tutor/
 
 ### 环境要求
 
-- Node.js 22 或更高版本
-- pnpm 10 或更高版本
+- Node.js 22（基线验证版本：22.22.0）
+- pnpm 11（基线验证版本：11.22.0）
 - 可用的[阿里云百炼 API Key](https://bailian.console.aliyun.com/)
 - 支持 `MediaRecorder` 的现代浏览器，建议使用 Chrome、Edge 或 Firefox
 
@@ -148,7 +166,7 @@ pnpm nx test api
 
 ## API 概览
 
-所有接口均以 `/api` 为全局前缀。Tutor 接口需要携带请求头 `x-api-key: YOUR_GEMINI_API_KEY`。
+所有接口均以 `/api` 为全局前缀。Tutor 接口需要携带请求头 `x-api-key: YOUR_QWEN_API_KEY`。
 
 | 方法 | 接口 | 说明 |
 | --- | --- | --- |
@@ -156,7 +174,7 @@ pnpm nx test api
 | `POST` | `/api/tutor/chat` | 完整处理一次对话，返回详细反馈和合成音频 |
 | `POST` | `/api/tutor/chat-fast` | 快速返回转写、教师回复和音频 |
 | `POST` | `/api/tutor/chat-feedback` | 异步生成纠错、词汇和发音反馈 |
-| `POST` | `/api/tutor/chat-stream` | 通过 SSE 流式返回对话结果 |
+| `POST` | `/api/tutor/chat-stream` | 使用 SSE transport 返回单个 `complete` 事件；当前不是真实 token streaming |
 | `POST` | `/api/tutor/evaluate` | 根据会话历史生成综合评分 |
 
 ### 对话请求示例
@@ -201,6 +219,8 @@ pnpm nx test api
 ```bash
 pnpm test
 ```
+
+完整的 Phase 0 浏览器检查项见 [Phase 0 Smoke Checklist](plans/phase-0-smoke-checklist.md)。需要真实 API Key、麦克风或扬声器的项目必须在本地浏览器中人工确认。
 
 ## 注意事项
 

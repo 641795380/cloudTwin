@@ -16,7 +16,7 @@ export function LandingFooter() {
               Axiom Tutor
             </span>
             <span className="block text-[10px] text-muted-foreground uppercase tracking-wide">
-              AI Speaking Coach
+              AI 口语教练
             </span>
           </div>
         </Link>
@@ -27,21 +27,21 @@ export function LandingFooter() {
             href="#features"
             className="hover:text-foreground transition-colors duration-200"
           >
-            Features
+            功能
           </a>
           <a
             href="#how-it-works"
             className="hover:text-foreground transition-colors duration-200"
           >
-            How It Works
+            使用方法
           </a>
           <a
-            href="https://aistudio.google.com/app/apikey"
+            href="https://bailian.console.aliyun.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-foreground transition-colors duration-200"
           >
-            Get API Key
+            获取 API Key
           </a>
         </nav>
 
@@ -64,7 +64,7 @@ export function LandingFooter() {
             </svg>
           </a>
           <span>
-            © {new Date().getFullYear()} Axiom Tutor. All rights reserved.
+            © {new Date().getFullYear()} Axiom Tutor。保留所有权利。
           </span>
         </div>
       </div>

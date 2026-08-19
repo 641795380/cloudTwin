@@ -6,9 +6,9 @@ import { LandingNav } from '@/components/landing/landing-nav';
 import { LandingFooter } from '@/components/landing/landing-footer';
 
 export const metadata = {
-  title: 'Axiom Tutor — AI-Powered Speaking Partner',
+  title: 'Axiom Tutor — AI 口语陪练',
   description:
-    'Browser-native conversational language tutor for IELTS Speaking prep, Business English, and Casual practice. Powered by Qwen AI.',
+    '无需安装的 AI 口语陪练，支持 IELTS、商务英语和日常对话练习，由 Qwen AI 提供能力。',
 };
 
 export default function HomePage() {

@@ -61,7 +61,7 @@ export function LandingHero() {
             >
               <Sparkles className="h-3.5 w-3.5 animate-pulse-slow" />
               <span className="text-xs font-semibold tracking-widest uppercase font-outfit">
-                Powered by Qwen AI · Bring Your Own Key
+                由 Qwen AI 驱动 · 使用你自己的 API Key
               </span>
             </motion.div>
 
@@ -73,9 +73,9 @@ export function LandingHero() {
               animate="visible"
               className="text-5xl sm:text-6xl lg:text-7xl font-black font-outfit tracking-tight leading-[1.05] mb-6"
             >
-              Speak Fluently.{" "}
-              <span className="gradient-text">Think Clearly.</span>{" "}
-              <span className="block">Score Higher.</span>
+              自信开口，{" "}
+              <span className="gradient-text">清晰表达，</span>{" "}
+              <span className="block">持续进步。</span>
             </motion.h1>
 
             {/* Subheadline */}
@@ -86,19 +86,19 @@ export function LandingHero() {
               animate="visible"
               className="text-lg sm:text-xl text-muted-foreground max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed"
             >
-              A browser-native AI speaking partner for{" "}
+              浏览器内即可使用的 AI 口语陪练，支持{" "}
               <strong className="text-foreground font-semibold">
-                IELTS prep
+                IELTS 备考
               </strong>
               ,{" "}
               <strong className="text-foreground font-semibold">
-                Business English
+                商务英语
               </strong>
               , and{" "}
               <strong className="text-foreground font-semibold">
-                casual fluency
+                日常口语
               </strong>
-              . Real-time corrections, instant feedback — zero cost.
+              。提供即时纠错与反馈，无需安装。
             </motion.p>
 
             {/* CTA Buttons */}
@@ -115,7 +115,7 @@ export function LandingHero() {
                 className="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-bold text-base shadow-xl shadow-primary/30 hover:shadow-primary/50 hover:brightness-110 active:scale-95 transition-all duration-200 animate-glow"
               >
                 <Mic className="h-5 w-5" />
-                Start Practicing Free
+                免费开始练习
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
 
@@ -124,7 +124,7 @@ export function LandingHero() {
                 id="hero-how-it-works-btn"
                 className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl glass border border-border/60 font-semibold text-sm text-foreground hover:border-primary/40 hover:text-primary transition-all duration-200"
               >
-                See How It Works
+                查看使用方法
                 <ChevronDown className="h-4 w-4" />
               </a>
             </motion.div>
@@ -160,7 +160,7 @@ export function LandingHero() {
                   ))}
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  Trusted by 1,000+ learners
+                  已有 1,000+ 学习者使用
                 </span>
               </div>
             </motion.div>
@@ -190,7 +190,7 @@ export function LandingHero() {
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse-slow" />
-                  <span className="text-sm font-semibold">Live Session</span>
+                  <span className="text-sm font-semibold">练习进行中</span>
                 </div>
                 <span className="text-xs text-muted-foreground glass px-2.5 py-1 rounded-full border border-border/40">
                   IELTS Speaking Part 2
@@ -205,7 +205,7 @@ export function LandingHero() {
                   </div>
                   <div className="glass rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-border/40 max-w-[220px]">
                     <p className="text-xs text-muted-foreground font-medium mb-0.5">
-                      AI Tutor
+                      AI 教练
                     </p>
                     <p className="text-sm leading-relaxed">
                       Describe a place you've visited that left a strong
@@ -217,7 +217,7 @@ export function LandingHero() {
                 <div className="flex gap-3 justify-end">
                   <div className="bg-primary rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[200px]">
                     <p className="text-xs text-primary-foreground/70 font-medium mb-0.5">
-                      You
+                      你
                     </p>
                     <p className="text-sm text-primary-foreground leading-relaxed">
                       I'd like to talk about Kyoto, Japan. It's absolutely...
@@ -254,7 +254,7 @@ export function LandingHero() {
                 <div className="flex items-center gap-2 mb-1.5">
                   <div className="w-2 h-2 rounded-full bg-emerald-400" />
                   <span className="text-xs font-semibold text-emerald-400">
-                    Instant Feedback
+                    即时反馈
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -276,7 +276,7 @@ export function LandingHero() {
             >
               <div className="flex items-center gap-2">
                 <Volume2 className="h-3.5 w-3.5 text-blue-400" />
-                <span className="text-xs font-semibold">Pronunciation AI</span>
+                <span className="text-xs font-semibold">AI 发音建议</span>
               </div>
             </motion.div>
 
@@ -288,7 +288,7 @@ export function LandingHero() {
             >
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-semibold">Real-time Grammar</span>
+                <span className="text-xs font-semibold">实时语法反馈</span>
               </div>
             </motion.div>
           </motion.div>
@@ -303,7 +303,7 @@ export function LandingHero() {
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
       >
         <span className="text-xs tracking-widest uppercase font-medium">
-          Scroll
+          向下浏览
         </span>
         <motion.div
           animate={{ y: [0, 6, 0] }}

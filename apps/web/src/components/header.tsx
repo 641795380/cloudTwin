@@ -38,7 +38,7 @@ export default function Header({
               Axiom Tutor
             </span>
             <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold tracking-wide">
-              Powered by Qwen
+              由 Qwen 驱动
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function Header({
                 onCheckedChange={onFeedbackChange}
               />
               <Label htmlFor="header-show-corrections" className="text-xs font-semibold cursor-pointer hidden md:inline">
-                Show Grammar Feedback
+                显示语言反馈
               </Label>
             </div>
           )}
@@ -69,8 +69,8 @@ export default function Header({
               className="font-outfit gap-1 sm:gap-1.5 shadow-md shadow-destructive/5 bg-[#e15252] hover:bg-[#d04242] text-white border-none font-semibold text-xs py-1.5 px-2.5 sm:px-3.5 cursor-pointer"
             >
               <LogOut className="size-3.5" />
-              <span className="hidden sm:inline">End & Evaluate</span>
-              <span className="inline sm:hidden">End</span>
+              <span className="hidden sm:inline">结束并评估</span>
+              <span className="inline sm:hidden">结束</span>
             </Button>
           )}
 
@@ -79,7 +79,7 @@ export default function Header({
             variant="ghost"
             size="sm"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            title="Toggle theme"
+            title="切换主题"
             className="relative h-9 w-9 sm:w-auto sm:px-3 rounded-xl border border-border/40 hover:bg-primary/10 hover:text-primary transition-all duration-200 flex items-center justify-center sm:gap-1.5 text-xs font-semibold text-muted-foreground cursor-pointer"
             id="theme-toggle"
           >
@@ -87,7 +87,7 @@ export default function Header({
               <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             </div>
-            <span className="font-sans hidden sm:inline">Theme</span>
+            <span className="font-sans hidden sm:inline">主题</span>
             <ChevronDown className="size-3.5 opacity-60 hidden sm:inline" />
           </Button>
         </div>

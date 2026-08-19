@@ -88,7 +88,7 @@ export default function TutorSessionContainer({
             className="text-muted-foreground hover:text-foreground p-1 h-auto cursor-pointer"
           >
             <ArrowLeft className="size-4 mr-1" />
-            Exit Setup
+            返回设置
           </Button>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="font-outfit capitalize text-primary border-primary/20 bg-primary/5">
@@ -103,9 +103,9 @@ export default function TutorSessionContainer({
       {/* Rate Limit Alert */}
       {countdown !== null && (
         <Alert variant="destructive" className="mb-4 shrink-0 animate-pulse">
-          <AlertTitle>Rate Limit Active</AlertTitle>
+          <AlertTitle>请求频率受限</AlertTitle>
           <AlertDescription>
-            Qwen API rate limit hit. Please pause speaking for <strong>{countdown} seconds</strong>.
+            Qwen API 请求过于频繁，请等待 <strong>{countdown} 秒</strong>后继续。
           </AlertDescription>
         </Alert>
       )}
@@ -114,14 +114,14 @@ export default function TutorSessionContainer({
       {state.error && countdown === null && (
         <Alert variant="destructive" className="mb-4 shrink-0 animate-shake">
           <AlertTitle className="flex justify-between items-center">
-            Connection Interrupted
+            连接中断
             <Button 
               variant="ghost" 
               size="xs" 
               onClick={() => dispatch({ type: 'RESET_ERROR' })}
               className="h-auto p-1 text-destructive hover:bg-destructive/10 text-xs font-bold"
             >
-              Dismiss
+              关闭
             </Button>
           </AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
@@ -145,7 +145,7 @@ export default function TutorSessionContainer({
           <Card className="border-border bg-card/45 backdrop-blur-sm shadow-xl">
             <CardHeader className="pb-2 flex flex-row items-center justify-between shrink-0 py-3 px-4">
               <CardTitle className="text-xs font-bold text-muted-foreground/80 font-outfit uppercase tracking-wider">
-                Status
+                状态
               </CardTitle>
               <MoreHorizontal className="size-4 text-muted-foreground/60 cursor-pointer hover:text-foreground transition-colors" />
             </CardHeader>
@@ -153,16 +153,16 @@ export default function TutorSessionContainer({
               <div>
                 <h3 className="font-outfit text-lg font-black text-foreground">
                   {state.status === 'playing' 
-                    ? (state.audioPaused ? 'Tutor Paused' : 'Tutor Speaking...') 
+                    ? (state.audioPaused ? 'AI 已暂停' : 'AI 正在讲话…')
                     : state.status === 'processing' 
-                      ? 'Tutor Processing...'
+                      ? 'AI 正在处理…'
                       : state.status === 'recording' 
-                        ? 'Student Speaking...' 
-                        : 'Examiner Ready'}
+                        ? '正在录音…'
+                        : '准备就绪'}
                 </h3>
                 {usingBrowserVoice && state.status === 'playing' && (
                   <Badge variant="outline" className="text-[9px] py-0 px-1.5 mt-1 border-orange-500/35 bg-orange-500/5 text-orange-500 font-sans mx-auto">
-                    Browser Voice
+                    浏览器语音
                   </Badge>
                 )}
               </div>
@@ -173,7 +173,7 @@ export default function TutorSessionContainer({
                   type="button"
                   onClick={handleAudioPlayPause}
                   disabled={state.status !== 'playing' || !state.audioPaused}
-                  title="Play"
+                  title="播放"
                   className="size-10 rounded-full bg-[#20222a] hover:bg-[#2e313c] text-white flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 shadow-md border-none"
                 >
                   <Play className="size-4 fill-current ml-0.5" />
@@ -182,7 +182,7 @@ export default function TutorSessionContainer({
                   type="button"
                   onClick={handleAudioPlayPause}
                   disabled={state.status !== 'playing' || state.audioPaused}
-                  title="Pause"
+                  title="暂停"
                   className="size-10 rounded-full bg-[#20222a] hover:bg-[#2e313c] text-white flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 shadow-md border-none"
                 >
                   <Pause className="size-4 fill-current" />
@@ -191,7 +191,7 @@ export default function TutorSessionContainer({
                   type="button"
                   onClick={handleAudioSkip}
                   disabled={state.status !== 'playing'}
-                  title="Skip Speech"
+                  title="跳过语音"
                   className="size-10 rounded-full bg-[#20222a] hover:bg-[#2e313c] text-white flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 shadow-md border-none"
                 >
                   <SkipForward className="size-4 fill-current" />
@@ -204,7 +204,7 @@ export default function TutorSessionContainer({
           <Card className="border-border bg-card/45 backdrop-blur-sm shadow-xl flex-1 flex flex-col">
             <CardHeader className="pb-2 py-3 px-4 border-b border-border/5">
               <CardTitle className="text-xs font-bold text-muted-foreground/80 font-outfit uppercase tracking-wider">
-                Active Voice Recorder
+                语音录制
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 sm:p-6 flex-1 flex flex-col justify-center gap-4">
@@ -217,7 +217,7 @@ export default function TutorSessionContainer({
                 <div className="text-center">
                   <p className="text-[10px] text-muted-foreground leading-relaxed flex items-center justify-center gap-1">
                     <CheckCircle2 className="size-3.5 text-emerald-500" />
-                    Examiner is ready. Click microphone and speak.
+                    AI 已准备就绪，点击麦克风开始讲话。
                   </p>
                 </div>
               )}

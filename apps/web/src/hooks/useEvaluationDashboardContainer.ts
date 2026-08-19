@@ -56,7 +56,7 @@ export function useEvaluationDashboardContainer({
         setTimeout(() => setAnimateWidths(true), 150);
       } catch (err: any) {
         console.error('Error fetching session evaluation:', err);
-        setError(err.message || 'Failed to analyze conversation. Please try again.');
+        setError(err.message || '对话分析失败，请重试。');
       } finally {
         setLoading(false);
       }
@@ -65,7 +65,7 @@ export function useEvaluationDashboardContainer({
     if (history && history.length > 0) {
       fetchEvaluation();
     } else {
-      setError('Cannot evaluate an empty session. Please speak to the tutor first.');
+      setError('无法评估空会话，请先完成至少一轮对话。');
       setLoading(false);
     }
   }, [history, config]);

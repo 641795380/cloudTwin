@@ -79,15 +79,15 @@ describe('AudioRecorderContainer', () => {
     render(<AudioRecorderContainer onComplete={jest.fn()} />);
     
     // Check for record button and helper text
-    expect(screen.getByRole('button', { name: /start recording/i })).toBeInTheDocument();
-    expect(screen.getByText(/Click to start speaking/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /开始录音/i })).toBeInTheDocument();
+    expect(screen.getByText(/点击开始讲话/i)).toBeInTheDocument();
   });
 
   it('toggles to recording state on click and stops on click', async () => {
     const handleComplete = jest.fn();
     render(<AudioRecorderContainer onComplete={handleComplete} />);
     
-    const button = screen.getByRole('button', { name: /start/i });
+    const button = screen.getByRole('button', { name: /开始录音/i });
     
     // Start Recording
     await act(async () => {
@@ -95,15 +95,15 @@ describe('AudioRecorderContainer', () => {
     });
 
     expect(mockGetUserMedia).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /stop recording/i })).toBeInTheDocument();
-    expect(screen.getByText(/Click to stop speaking/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /停止录音/i })).toBeInTheDocument();
+    expect(screen.getByText(/点击停止讲话/i)).toBeInTheDocument();
 
     // Stop Recording
     await act(async () => {
       fireEvent.click(button);
     });
 
-    expect(screen.getByRole('button', { name: /start recording/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /开始录音/i })).toBeInTheDocument();
   });
 
   it('toggles recording with the Space key', async () => {
@@ -114,14 +114,14 @@ describe('AudioRecorderContainer', () => {
       fireEvent.keyDown(window, { code: 'Space' });
     });
     
-    expect(screen.getByRole('button', { name: /stop recording/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /停止录音/i })).toBeInTheDocument();
 
     // Press Space to stop
     await act(async () => {
       fireEvent.keyDown(window, { code: 'Space' });
     });
     
-    expect(screen.getByRole('button', { name: /start recording/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /开始录音/i })).toBeInTheDocument();
   });
 
   it('renders disabled state when isProcessing is true', () => {
@@ -129,6 +129,6 @@ describe('AudioRecorderContainer', () => {
     
     const button = screen.getByRole('button');
     expect(button).toBeDisabled();
-    expect(screen.getByText(/Tutor is processing/i)).toBeInTheDocument();
+    expect(screen.getByText(/AI 正在处理/i)).toBeInTheDocument();
   });
 });

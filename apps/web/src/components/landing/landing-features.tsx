@@ -34,9 +34,9 @@ interface Feature {
 const features: Feature[] = [
   {
     icon: <Mic className="h-6 w-6" />,
-    title: 'Voice-First Conversations',
+    title: '语音优先的对话',
     description:
-      'Speak naturally via your browser mic. No apps or installs needed — just open and talk. The AI listens, understands context, and responds in real time.',
+      '直接使用浏览器麦克风自然表达，无需安装应用。AI 会理解上下文并及时回复。',
     accent: 'from-violet-500 to-purple-600',
     colSpan: 'md:col-span-2',
     extra: (
@@ -55,26 +55,26 @@ const features: Feature[] = [
   },
   {
     icon: <BrainCircuit className="h-6 w-6" />,
-    title: 'Qwen AI Brain',
+    title: 'Qwen AI 能力',
     description:
-      'Powered by Qwen Audio for speech understanding, language feedback, and natural conversation.',
+      '由 Qwen Audio 提供语音理解、语言反馈和自然对话能力。',
     accent: 'from-blue-500 to-cyan-500',
     colSpan: 'md:col-span-2',
   },
   {
     icon: <BarChart3 className="h-6 w-6" />,
-    title: 'Detailed Performance Reports',
+    title: '详细表现报告',
     description:
-      'After every session, get a comprehensive breakdown of fluency, grammar, vocabulary range, and IELTS band score projections.',
+      '每次会话后可查看流利度、语法、词汇范围和 IELTS 分数预估等综合分析。',
     accent: 'from-emerald-500 to-teal-500',
     colSpan: 'md:col-span-2',
     extra: (
       <div className="mt-4 grid grid-cols-4 gap-2">
         {[
-          { label: 'Fluency', val: 82 },
-          { label: 'Grammar', val: 75 },
-          { label: 'Vocab', val: 88 },
-          { label: 'Coherence', val: 71 },
+          { label: '流利度', val: 82 },
+          { label: '语法', val: 75 },
+          { label: '词汇', val: 88 },
+          { label: '连贯性', val: 71 },
         ].map((m) => (
           <div key={m.label} className="flex flex-col items-center gap-1.5">
             <div className="relative w-12 h-12">
@@ -106,36 +106,36 @@ const features: Feature[] = [
   },
   {
     icon: <Globe2 className="h-6 w-6" />,
-    title: '3 Learning Modes',
-    description: 'IELTS Speaking, Business English, and Casual conversation — pick your goal and dive in.',
+    title: '三种练习模式',
+    description: '支持 IELTS 口语、商务英语和日常对话，选择目标即可开始。',
     accent: 'from-orange-500 to-amber-500',
   },
   {
     icon: <Volume2 className="h-6 w-6" />,
-    title: 'Pronunciation Tips',
+    title: '发音建议',
     description:
-      'Clickable pronunciation badges in the conversation pane let you hear the correct articulation instantly via the Web Speech API.',
+      '点击对话中的发音提示，即可通过 Web Speech API 听取参考读音。',
     accent: 'from-pink-500 to-rose-500',
   },
   {
     icon: <MessageSquare className="h-6 w-6" />,
-    title: 'Real-Time Grammar Fixes',
+    title: '实时语法纠正',
     description:
-      'Corrections appear inline as you speak, so you immediately see and hear the right form — not just at the end.',
+      '语法纠正会显示在对话中，练习过程中即可查看，无需等到会话结束。',
     accent: 'from-indigo-500 to-violet-500',
   },
   {
     icon: <Zap className="h-6 w-6" />,
-    title: 'Instant Session Start',
+    title: '快速开始会话',
     description:
-      'No app sign-up or subscription. Bring your Qwen API key and start your first session in under 30 seconds.',
+      '无需注册或订阅，填入自己的 Qwen API Key 即可开始练习。',
     accent: 'from-yellow-500 to-orange-500',
   },
   {
     icon: <ShieldCheck className="h-6 w-6" />,
-    title: 'Privacy First',
+    title: '隐私优先',
     description:
-      'Your API key and conversations never leave your browser. Everything is processed client-side — your data stays yours.',
+      'API Key 保存在浏览器本地，仅在请求时转发给后端，不会写入项目配置。',
     accent: 'from-green-500 to-emerald-500',
     colSpan: 'md:col-span-2',
   },
@@ -167,15 +167,14 @@ export function LandingFeatures() {
           className="text-center mb-16"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-primary/20 text-primary text-xs font-semibold tracking-widest uppercase font-outfit mb-5">
-            Everything You Need
+            核心功能
           </div>
           <h2 className="text-4xl sm:text-5xl font-black font-outfit tracking-tight mb-4">
-            Built for Serious{' '}
-            <span className="gradient-text">Language Learners</span>
+            为认真练习的{' '}
+            <span className="gradient-text">语言学习者打造</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Every feature is designed with a single goal: help you speak English with confidence as
-            quickly as possible.
+            所有功能都围绕一个目标：帮助你更自信地开口说英语。
           </p>
         </motion.div>
 

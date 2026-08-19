@@ -42,7 +42,7 @@ export default function AudioRecorderContainer({
           {isRecording && (
             <div className="absolute top-2 right-3 flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-destructive animate-ping" />
-              <span className="text-[10px] uppercase font-bold text-destructive font-outfit">Rec</span>
+              <span className="text-[10px] uppercase font-bold text-destructive font-outfit">录音中</span>
             </div>
           )}
         </div>
@@ -61,7 +61,7 @@ export default function AudioRecorderContainer({
             type="button"
             onClick={toggleRecording}
             disabled={disabled || isProcessing}
-            aria-label={isRecording ? 'Stop Recording' : 'Start Recording'}
+            aria-label={isRecording ? '停止录音' : '开始录音'}
             className={buttonClasses}
           >
             {isProcessing ? (
@@ -76,10 +76,10 @@ export default function AudioRecorderContainer({
         
         <span className="text-xs font-semibold text-muted-foreground font-sans h-4">
           {isProcessing 
-            ? 'Tutor is processing...' 
+            ? 'AI 正在处理...'
             : isRecording 
-              ? 'Click to stop speaking (or press Space)' 
-              : 'Click to start speaking (or press Space)'}
+              ? '点击停止讲话（或按空格键）'
+              : '点击开始讲话（或按空格键）'}
         </span>
       </div>
 
@@ -87,9 +87,9 @@ export default function AudioRecorderContainer({
       {isPermissionDenied && (
         <Alert variant="destructive" className="w-full mt-2 animate-shake">
           <AlertCircle className="size-4" />
-          <AlertTitle>Microphone Access Denied</AlertTitle>
+          <AlertTitle>麦克风访问被拒绝</AlertTitle>
           <AlertDescription>
-            Microphone access is required to speak with your language tutor. Please check your browser site settings and grant permissions.
+            语音练习需要使用麦克风。请在浏览器的网站设置中授予麦克风权限。
           </AlertDescription>
         </Alert>
       )}
