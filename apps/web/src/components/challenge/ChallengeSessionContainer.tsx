@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { demoCustomerPersona, Mission, ModuleAttempt, TrainingModule } from '@language-tutor/shared-types';
+import { Mission, ModuleAttempt, TrainingModule } from '@language-tutor/shared-types';
 import ConversationPaneContainer from '@/components/conversation-pane/ConversationPaneContainer';
 import AudioRecorderContainer from '@/components/audio-recorder/AudioRecorderContainer';
 import { useVoiceConversation } from '@/hooks/useVoiceConversation';
 import { didPass, persistAttempt } from '@/lib/cloudtwin/pass-rules';
 import { readCloudTwinStore } from '@/lib/cloudtwin/storage';
+import { demoCustomerPersona } from '@/lib/cloudtwin/customer-persona';
 
 const objectiveLabels = ['Introduce yourself', 'Explain your role', 'Clarify meeting purpose', 'Transition to customer needs'];
 

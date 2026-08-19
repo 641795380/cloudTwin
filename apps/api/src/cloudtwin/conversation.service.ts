@@ -1,8 +1,9 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { ChallengeEvaluation, ChallengeTurnResponse, CoachTurnResponse, CloudTwinConversationTurn, demoCustomerPersona, Mission, TrainingModule } from '@language-tutor/shared-types';
+import { ChallengeEvaluation, ChallengeTurnResponse, CoachTurnResponse, CloudTwinConversationTurn, Mission, TrainingModule } from '@language-tutor/shared-types';
 import { AI_MODEL_PROVIDER, AiModelProvider } from '../ai/ai-model.provider';
 import { SPEECH_SYNTHESIS_PROVIDER, SpeechSynthesisProvider } from '../speech/speech-synthesis.provider';
 import { normalizeEvaluation } from './validators';
+import { demoCustomerPersona } from './customer-persona';
 
 type TurnBody = { mission: Mission; module: TrainingModule; history: CloudTwinConversationTurn[]; audioBase64: string; mimeType?: string; voice?: string; simulationPhase?: string };
 
