@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { ChallengeEvaluation, ChallengeTurnResponse, CoachTurnResponse, CloudTwinConversationTurn, Mission, TrainingModule } from '@language-tutor/shared-types';
+import { ChallengeEvaluation, ChallengeTurnResponse, CoachTurnResponse, CloudTwinConversationTurn, demoCustomerPersona, Mission, TrainingModule } from '@language-tutor/shared-types';
 import { AI_MODEL_PROVIDER, AiModelProvider } from '../ai/ai-model.provider';
 import { SPEECH_SYNTHESIS_PROVIDER, SpeechSynthesisProvider } from '../speech/speech-synthesis.provider';
 import { normalizeEvaluation } from './validators';
@@ -20,10 +20,14 @@ export class ConversationService {
   }
 
   async challenge(body: TurnBody, apiKey?: string): Promise<ChallengeTurnResponse> {
+    const key = this.key(apiKey);
     const stage = body.simulationPhase ? `This is a full simulation. The current meeting phase is "${body.simulationPhase}". Keep the conversation in that phase and transition naturally.` : '';
-    const r: any = await this.model.generateWithAudio({ apiKey: this.key(apiKey), systemInstruction: `You are the real customer in a business meeting. Speak English. Do not teach, correct grammar, or reveal answers. Ask natural follow-up questions based on the mission and current module. ${stage} Mission: ${JSON.stringify(body.mission)} Module: ${JSON.stringify(body.module)}`, history: body.history, prompt: 'Transcribe the user and respond in character. Return ONLY JSON {"userTranscript":"","customerText":"","coverageSignals":["exact key point covered"],"shouldEvaluate":false}. coverageSignals must only include module key points genuinely demonstrated.', audioBase64: body.audioBase64, mimeType: body.mimeType });
+    const userTranscript = await this.model.transcribeAudio({ apiKey: key, task: 'challenge-audio', systemInstruction: 'You are a precise English speech transcriber.', prompt: 'Transcribe exactly what the speaker says. Return only the transcript, without explanation, labels, Markdown, or JSON.', audioBase64: body.audioBase64, mimeType: body.mimeType });
+    const r: any = await this.model.generateStructured({ apiKey: key, task: 'evaluation', systemInstruction: `You are a customer in a professional business simulation. You are NOT a tutor, coach, or the user. Stay in character at all times. The user is a seller, solution architect, product specialist, or business professional. Respond naturally as the customer. Never repeat or merely paraphrase the user's sentence. Never correct language, teach, provide hints, mention scoring, or reveal hidden information unnaturally. Ask concise realistic follow-up questions. If unclear, ask for clarification. Persona: ${JSON.stringify(demoCustomerPersona)}. ${stage} Mission: ${JSON.stringify(body.mission)} Module: ${JSON.stringify(body.module)}`, history: [...body.history, { role: 'user', text: userTranscript }], prompt: 'Respond to the latest user message as the customer. Return ONLY JSON {"customerText":"","coverageSignals":["exact key point covered"],"shouldEvaluate":false}. coverageSignals must only include module key points genuinely demonstrated.' });
     const customerText = typeof r.customerText === 'string' ? r.customerText : '';
-    return { userTranscript: r.userTranscript || '', customerText, coverageSignals: Array.isArray(r.coverageSignals) ? r.coverageSignals.filter((x: unknown) => typeof x === 'string') : [], shouldEvaluate: Boolean(r.shouldEvaluate), audioBase64: (await this.speech.synthesize(customerText, body.voice)) || '' };
+    const normalized = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!customerText || normalized(customerText) === normalized(userTranscript)) throw new BadRequestException('客户回复与用户转写重复，请重新回答。');
+    return { userTranscript, customerText, coverageSignals: Array.isArray(r.coverageSignals) ? r.coverageSignals.filter((x: unknown) => typeof x === 'string') : [], shouldEvaluate: Boolean(r.shouldEvaluate), audioBase64: (await this.speech.synthesize(customerText, body.voice)) || '' };
   }
 
   async evaluate(body: { mission: Mission; module: TrainingModule; history: CloudTwinConversationTurn[] }, apiKey?: string): Promise<ChallengeEvaluation> {

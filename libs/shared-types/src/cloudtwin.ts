@@ -59,6 +59,14 @@ export interface ChallengeTurnResponse {
   userTranscript: string; customerText: string; audioBase64: string;
   coverageSignals: string[]; shouldEvaluate: boolean;
 }
+export const demoCustomerPersona = {
+  role: 'Head of AI Platform',
+  industry: 'Financial Services',
+  personality: 'professional, direct, slightly skeptical',
+  familiarityWithAlibabaCloud: 'medium',
+  purchaseIntent: 'low',
+  concerns: ['Data Security', 'Migration Risk', 'Cost'],
+} as const;
 export interface ChallengeEvaluation {
   taskCompletion: number; professionalAccuracy: number; professionalVocabulary: number;
   fluency: number; grammar: number; customerHandling: number;
