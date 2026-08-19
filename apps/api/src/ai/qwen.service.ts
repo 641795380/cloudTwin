@@ -30,7 +30,8 @@ export class QwenService implements AiModelProvider {
   private async requestAudioModel(request: AiAudioModelRequest) {
     const messages: Array<Record<string, unknown>> = [{ role: 'system', content: [{ text: request.systemInstruction }] }, ...(request.history ?? []).map(x => ({ role: x.role, content: [{ text: x.text }] })), { role: 'user', content: [{ audio: `data:;base64,${request.audioBase64}` }, { text: request.prompt }] }];
     const response = await this.fetchProvider(this.audioEndpoint, request.apiKey, { model: request.model || process.env.QWEN_MODEL_AUDIO || 'qwen-audio-turbo', input: { messages }, parameters: { result_format: 'message' } });
-    const text = response.payload.output?.choices?.[0]?.message?.content?.[0]?.text;
+    const blocks = response.payload.output?.choices?.[0]?.message?.content;
+    const text = Array.isArray(blocks) ? blocks.map((block: { text?: string }) => block.text || '').join('\n').trim() : '';
     if (!text) throw new AiProviderError('invalid_response', 'Qwen returned an empty response.', response.status);
     return text;
   }
@@ -42,6 +43,23 @@ export class QwenService implements AiModelProvider {
     if (!response.ok || payload.code || payload.error) throw this.normalizeProviderError(response.status, payload.error?.message || payload.message);
     return { payload, status: response.status };
   }
-  private parseStructured<T>(text: string): T { const json = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''); try { return JSON.parse(json) as T; } catch (error) { throw new AiProviderError('invalid_response', `Qwen returned invalid JSON: ${(error as Error).message || error}`); } }
+  private parseStructured<T>(text: string): T {
+    const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+    const start = cleaned.indexOf('{');
+    let candidate = cleaned;
+    if (start >= 0) {
+      let depth = 0, inString = false, escaped = false;
+      for (let index = start; index < cleaned.length; index += 1) {
+        const char = cleaned[index];
+        if (escaped) { escaped = false; continue; }
+        if (char === '\\' && inString) { escaped = true; continue; }
+        if (char === '"') { inString = !inString; continue; }
+        if (!inString && char === '{') depth += 1;
+        if (!inString && char === '}' && --depth === 0) { candidate = cleaned.slice(start, index + 1); break; }
+      }
+    }
+    try { return JSON.parse(candidate) as T; }
+    catch (error) { throw new AiProviderError('invalid_response', `Qwen returned invalid JSON: ${(error as Error).message || error}`); }
+  }
   private normalizeProviderError(status: number, message?: string) { if (status === 401 || status === 403) return new AiProviderError('authentication', message || 'Qwen authentication failed.', status); if (status === 429) return new AiProviderError('rate_limit', message || 'Qwen rate limit exceeded.', status); return new AiProviderError('upstream', message || `Qwen API returned ${status}`, status); }
 }

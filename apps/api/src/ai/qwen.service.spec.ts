@@ -19,11 +19,12 @@ describe('QwenService', () => {
   it.each([
     ['plain JSON', '{"ok":true}'],
     ['markdown JSON fence', '```json\n{"ok":true}\n```'],
+    ['JSON surrounded by explanation', 'Here is the result:\n```json\n{"ok":true,"text":"a } brace"}\n```\nDone.'],
   ])('parses %s', async (_label, text) => {
     jest.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(textResponse(text)), { status: 200 }),
     );
-    await expect(service.generateStructured(request)).resolves.toEqual({ ok: true });
+    await expect(service.generateStructured(request)).resolves.toEqual(expect.objectContaining({ ok: true }));
   });
 
   it('routes structured text tasks to qwen3-8b through the text endpoint', async () => {
