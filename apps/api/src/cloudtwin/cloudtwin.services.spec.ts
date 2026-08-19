@@ -4,7 +4,7 @@ import { MissionService } from './mission.service';
 import { TrainingService } from './training.service';
 import { normalizeDeadline } from './validators';
 
-const model={generateStructured:jest.fn(),generateText:jest.fn(),generateWithAudio:jest.fn()} as jest.Mocked<AiModelProvider>;
+const model={generateStructured:jest.fn(),generateText:jest.fn(),generateWithAudio:jest.fn(),transcribeAudio:jest.fn()} as jest.Mocked<AiModelProvider>;
 describe('CloudTwin AI services',()=>{
   beforeEach(()=>jest.clearAllMocks());
   it('passes the raw bilingual requirement to the parser and preserves it',async()=>{model.generateStructured.mockResolvedValue({title:'Indonesia ECS',products:['ECS']});const result=await new MissionService(model).analyze('下周开 ECS 会议','sk-test');expect(result.rawRequirement).toBe('下周开 ECS 会议');expect(model.generateStructured).toHaveBeenCalledWith(expect.objectContaining({apiKey:'sk-test',prompt:expect.stringContaining('下周开 ECS 会议')}));});

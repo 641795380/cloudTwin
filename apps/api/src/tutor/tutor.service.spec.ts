@@ -11,6 +11,7 @@ describe('TutorService', () => {
     generateText: jest.fn(),
     generateStructured: jest.fn(),
     generateWithAudio: jest.fn(),
+    transcribeAudio: jest.fn(),
   };
   const speech: jest.Mocked<SpeechSynthesisProvider> = {
     synthesize: jest.fn(),

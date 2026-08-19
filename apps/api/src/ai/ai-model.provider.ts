@@ -46,6 +46,7 @@ export interface AiModelProvider {
   generateText(request: AiModelRequest): Promise<string>;
   generateStructured<T>(request: AiModelRequest): Promise<T>;
   generateWithAudio<T>(request: AiAudioModelRequest): Promise<T>;
+  transcribeAudio(request: AiAudioModelRequest): Promise<string>;
 }
 
 export const AI_MODEL_PROVIDER = Symbol('AI_MODEL_PROVIDER');

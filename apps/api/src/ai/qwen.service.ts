@@ -8,6 +8,7 @@ export class QwenService implements AiModelProvider {
   async generateText(request: AiModelRequest) { return this.requestTextModel(request, false); }
   async generateStructured<T>(request: AiModelRequest) { return this.parseStructured<T>(await this.requestTextModel(request, true)); }
   async generateWithAudio<T>(request: AiAudioModelRequest) { return this.parseStructured<T>(await this.requestAudioModel(request)); }
+  async transcribeAudio(request: AiAudioModelRequest) { return this.requestAudioModel(request); }
 
   private modelFor(task?: AiModelTask, explicit?: string) {
     if (explicit) return explicit;

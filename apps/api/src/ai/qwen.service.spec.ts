@@ -47,6 +47,11 @@ describe('QwenService', () => {
     });
   });
 
+  it('returns a plain transcript without trying to parse JSON', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(qwenResponse('Hello customer')), { status: 200 }));
+    await expect(service.transcribeAudio({ ...request, audioBase64: 'abc123' })).resolves.toBe('Hello customer');
+  });
+
   it('rejects an empty response', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ choices: [] }), { status: 200 }),
