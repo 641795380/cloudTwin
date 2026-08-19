@@ -55,9 +55,9 @@ const features: Feature[] = [
   },
   {
     icon: <BrainCircuit className="h-6 w-6" />,
-    title: 'Gemini AI Brain',
+    title: 'Qwen AI Brain',
     description:
-      'Powered by Google Gemini — the most capable AI for language understanding, empathy, and nuance.',
+      'Powered by Qwen Audio for speech understanding, language feedback, and natural conversation.',
     accent: 'from-blue-500 to-cyan-500',
     colSpan: 'md:col-span-2',
   },
@@ -128,7 +128,7 @@ const features: Feature[] = [
     icon: <Zap className="h-6 w-6" />,
     title: 'Instant Session Start',
     description:
-      'No sign-up, no subscription. Bring your Gemini API key and start your first session in under 30 seconds.',
+      'No app sign-up or subscription. Bring your Qwen API key and start your first session in under 30 seconds.',
     accent: 'from-yellow-500 to-orange-500',
   },
   {

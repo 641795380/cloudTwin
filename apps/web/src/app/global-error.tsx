@@ -1,20 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Inter, Outfit } from 'next/font/google';
 import './globals.css';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter, Button } from '@/components/ui';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  variable: '--font-outfit',
-});
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -28,7 +17,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${outfit.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <div className="min-h-screen bg-background flex items-center justify-center p-4">
           <Card className="max-w-md w-full border-destructive/20 bg-card shadow-2xl animate-in fade-in duration-200">
             <CardHeader className="text-center border-b border-border/40 pb-6">

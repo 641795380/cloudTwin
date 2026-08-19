@@ -61,7 +61,7 @@ export function LandingHero() {
             >
               <Sparkles className="h-3.5 w-3.5 animate-pulse-slow" />
               <span className="text-xs font-semibold tracking-widest uppercase font-outfit">
-                Powered by Gemini AI · 100% Free
+                Powered by Qwen AI · Bring Your Own Key
               </span>
             </motion.div>
 

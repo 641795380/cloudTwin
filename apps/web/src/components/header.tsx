@@ -38,7 +38,7 @@ export default function Header({
               Axiom Tutor
             </span>
             <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold tracking-wide">
-              Powered by Gemini
+              Powered by Qwen
             </div>
           </div>
         </div>

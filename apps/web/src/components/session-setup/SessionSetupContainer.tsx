@@ -176,7 +176,7 @@ export default function SessionSetupContainer({
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/25 text-primary mb-6 shadow-sm">
           <Sparkles className="h-3.5 w-3.5 animate-pulse-slow" />
           <span className="text-xs font-bold uppercase tracking-widest font-outfit">
-            Powered by Gemini 2.0 Multimodal
+            Powered by Qwen Audio
           </span>
         </div>
 
@@ -471,7 +471,7 @@ export default function SessionSetupContainer({
                   <div className="p-1.5 rounded-lg bg-primary/10">
                     <Key className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  Gemini API Key
+                  Qwen API Key
                 </Label>
                 <a
                   href="https://aistudio.google.com/"

@@ -8,7 +8,7 @@ import { LandingFooter } from '@/components/landing/landing-footer';
 export const metadata = {
   title: 'Axiom Tutor — AI-Powered Speaking Partner',
   description:
-    'Zero-cost, browser-native conversational language tutor for IELTS Speaking prep, Business English, and Casual practice. Powered by Gemini AI.',
+    'Browser-native conversational language tutor for IELTS Speaking prep, Business English, and Casual practice. Powered by Qwen AI.',
 };
 
 export default function HomePage() {

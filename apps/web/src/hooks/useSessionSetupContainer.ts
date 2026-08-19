@@ -11,7 +11,7 @@ interface UseSessionSetupContainerProps {
     voice: string;
   }) => void;
 }
-const initialApiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
+const initialApiKey = process.env.NEXT_PUBLIC_QWEN_API_KEY || "";
 
 export function useSessionSetupContainer({
   onStartSession,
@@ -59,7 +59,7 @@ export function useSessionSetupContainer({
     }
 
     if (!apiKey.trim()) {
-      setErrorMsg('A Gemini API key is required to start your session.');
+      setErrorMsg('A Qwen API key is required to start your session.');
       return;
     }
 

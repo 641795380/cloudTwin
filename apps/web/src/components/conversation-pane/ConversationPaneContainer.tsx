@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Badge, Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui';
-import { Sparkles, User, AlertTriangle, BookOpen, Volume2, Paperclip, Send, MoreHorizontal } from 'lucide-react';
+import { Sparkles, AlertTriangle, BookOpen, Volume2, Paperclip, Send, MoreHorizontal, CheckCircle2 } from 'lucide-react';
 import { useConversationPaneContainer, Message } from '@/hooks';
 
 interface ConversationPaneContainerProps {
@@ -55,6 +55,7 @@ export default function ConversationPaneContainer({
           messages.map((message) => {
             const isTutor = message.role === 'tutor';
             const hasCorrections = !isTutor && showCorrections && message.corrections && message.corrections.length > 0;
+            const grammarChecked = !isTutor && showCorrections && Array.isArray(message.corrections);
             
             return (
               <div 
@@ -102,6 +103,15 @@ export default function ConversationPaneContainer({
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {grammarChecked && !hasCorrections && (
+                  <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 flex items-center gap-2 mt-1">
+                    <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                      Grammar checked — no issues found in this response.
+                    </p>
                   </div>
                 )}
  

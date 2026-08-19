@@ -1,7 +1,6 @@
 import { Injectable, BadRequestException, MessageEvent } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Observable } from "rxjs";
-import { GoogleGenAI } from "@google/genai";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import {
   TutorRequest,
@@ -16,148 +15,78 @@ import {
 export class TutorService {
   constructor(private readonly configService: ConfigService) {}
 
-  /**
-   * Streams the chat response using Gemini stream and RxJS Observable for SSE.
-   */
+  private readonly qwenEndpoint =
+    "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation";
+
+  private requireApiKey(clientApiKey?: string): string {
+    if (!clientApiKey) {
+      throw new BadRequestException(
+        "Qwen API key is required. Please provide it in the settings panel.",
+      );
+    }
+    return clientApiKey;
+  }
+
+  private async callQwen<T>(
+    apiKey: string,
+    systemInstruction: string,
+    history: ConversationTurn[],
+    prompt: string,
+    audioBase64?: string,
+  ): Promise<T> {
+    const messages: Array<Record<string, unknown>> = [
+      { role: "system", content: [{ text: systemInstruction }] },
+      ...history.map((turn) => ({
+        role: turn.role === "tutor" ? "assistant" : "user",
+        content: [{ text: turn.text }],
+      })),
+    ];
+
+    const content: Array<Record<string, string>> = [];
+    if (audioBase64) content.push({ audio: `data:;base64,${audioBase64}` });
+    content.push({ text: prompt });
+    messages.push({ role: "user", content });
+
+    const response = await fetch(this.qwenEndpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "qwen-audio-turbo",
+        input: { messages },
+        parameters: { result_format: "message" },
+      }),
+    });
+
+    const payload: any = await response.json().catch(() => ({}));
+    if (!response.ok || payload.code) {
+      throw new Error(payload.message || `Qwen API returned ${response.status}`);
+    }
+
+    const text = payload.output?.choices?.[0]?.message?.content?.[0]?.text;
+    if (!text) throw new Error("Qwen returned an empty response.");
+
+    const jsonText = text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "");
+    return JSON.parse(jsonText) as T;
+  }
+
+  /** Returns the completed Qwen response as an SSE event. */
   processChatStream(
     request: TutorRequest & { voice?: string },
     clientApiKey?: string,
   ): Observable<MessageEvent> {
-    const { audioBase64, mimeType, history, mode, scenario, voice } = request;
-
-    if (!clientApiKey) {
-      throw new BadRequestException(
-        "Gemini API key is required. Please provide it in the settings panel.",
-      );
-    }
-
     return new Observable<MessageEvent>((subscriber) => {
       (async () => {
         try {
-          const ai = new GoogleGenAI({ apiKey: clientApiKey });
-          const systemInstruction = this.getSystemInstruction(mode, scenario);
-
-          const contents: any[] = [];
-          if (history && history.length > 0) {
-            for (const turn of history) {
-              contents.push({
-                role: turn.role === "user" ? "user" : "model",
-                parts: [{ text: turn.text }],
-              });
-            }
-          }
-
-          const currentParts: any[] = [];
-          if (audioBase64 && mimeType) {
-            currentParts.push({
-              inlineData: {
-                data: audioBase64,
-                mimeType: mimeType,
-              },
-            });
-          }
-
-          currentParts.push({
-            text: "Listen to my audio response (if provided) or read my input. Transcribe it, correct it, offer vocabulary improvements, pronunciation tips, and respond as my tutor.",
-          });
-
-          contents.push({
-            role: "user",
-            parts: currentParts,
-          });
-
-          const responseStream = await ai.models.generateContentStream({
-            model: "gemini-3.1-flash-lite",
-            contents,
-            config: {
-              systemInstruction,
-              responseMimeType: "application/json",
-              responseSchema: {
-                type: "OBJECT",
-                properties: {
-                  userTranscript: { type: "STRING" },
-                  correctedTranscript: { type: "STRING" },
-                  corrections: {
-                    type: "ARRAY",
-                    items: {
-                      type: "OBJECT",
-                      properties: {
-                        original: { type: "STRING" },
-                        corrected: { type: "STRING" },
-                        explanation: { type: "STRING" },
-                      },
-                      required: ["original", "corrected", "explanation"],
-                    },
-                  },
-                  vocabularySuggestions: {
-                    type: "ARRAY",
-                    items: {
-                      type: "OBJECT",
-                      properties: {
-                        original: { type: "STRING" },
-                        suggestion: { type: "STRING" },
-                        context: { type: "STRING" },
-                      },
-                      required: ["original", "suggestion", "context"],
-                    },
-                  },
-                  pronunciationTips: {
-                    type: "ARRAY",
-                    items: {
-                      type: "OBJECT",
-                      properties: {
-                        word: { type: "STRING" },
-                        tip: { type: "STRING" },
-                      },
-                      required: ["word", "tip"],
-                    },
-                  },
-                  tutorText: { type: "STRING" },
-                },
-                required: [
-                  "userTranscript",
-                  "correctedTranscript",
-                  "corrections",
-                  "vocabularySuggestions",
-                  "pronunciationTips",
-                  "tutorText",
-                ],
-              },
-            },
-          });
-
-          let fullText = "";
-          for await (const chunk of responseStream) {
-            if (chunk.text) {
-              fullText += chunk.text;
-              subscriber.next({
-                data: JSON.stringify({ type: "token", text: chunk.text }),
-              } as MessageEvent);
-            }
-          }
-
-          if (fullText) {
-            try {
-              const geminiResult = JSON.parse(fullText);
-              const audioBufferBase64 = await this.synthesizeSpeech(
-                geminiResult.tutorText,
-                voice,
-              );
-
-              subscriber.next({
-                data: JSON.stringify({
-                  type: "complete",
-                  payload: {
-                    ...geminiResult,
-                    audioBase64: audioBufferBase64,
-                  },
-                }),
-              } as MessageEvent);
-            } catch (pErr) {
-              console.error("Error parsing streamed JSON:", pErr);
-            }
-          }
-
+          const result = await this.processChat(request, clientApiKey);
+          subscriber.next({
+            data: JSON.stringify({ type: "complete", payload: result }),
+          } as MessageEvent);
           subscriber.complete();
         } catch (err) {
           subscriber.error(err);
@@ -168,8 +97,8 @@ export class TutorService {
 
   /**
    * Orchestrates the chat turn:
-   * 1. Prepares the Gemini prompt and system instructions.
-   * 2. Calls Gemini 3.1 Flash Lite with audio and history to generate a structured JSON response.
+   * 1. Prepares the Qwen prompt and system instructions.
+   * 2. Calls Qwen Audio with audio and history to generate a structured JSON response.
    * 3. Synthesizes the generated tutor text into speech using Edge TTS.
    * 4. Returns the combined TutorResponse.
    */
@@ -177,141 +106,45 @@ export class TutorService {
     request: TutorRequest & { voice?: string },
     clientApiKey?: string,
   ): Promise<TutorResponse> {
-    const { audioBase64, mimeType, history, mode, scenario, voice } = request;
-
-    if (!clientApiKey) {
-      throw new BadRequestException(
-        "Gemini API key is required. Please provide it in the settings panel.",
+    const { audioBase64, history = [], mode, scenario, voice } = request;
+    const apiKey = this.requireApiKey(clientApiKey);
+    try {
+      const result = await this.callQwen<Omit<TutorResponse, "audioBase64">>(
+        apiKey,
+        this.getSystemInstruction(mode, scenario),
+        history,
+        `Transcribe my audio, correct it, and respond as my tutor. Stay strictly in the selected tutor role: tutorText must continue the conversation with the next relevant question, even when my input is only a greeting. Never use tutorText to comment that the transcript is correct, tell me to keep practicing, or summarize feedback. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}],"tutorText":""}. Use empty arrays when there is no feedback.`,
+        audioBase64,
       );
-    }
+      const vocabularySuggestions = Array.isArray(result.vocabularySuggestions)
+        ? result.vocabularySuggestions
+        : [];
+      const isInformalBusinessGreeting =
+        mode === "business" && /^hi[.!]?$/i.test(result.userTranscript.trim());
 
-    const ai = new GoogleGenAI({ apiKey: clientApiKey });
-
-    // Determine system instructions based on mode and scenario
-    const systemInstruction = this.getSystemInstruction(mode, scenario);
-
-    // Map conversation history to Gemini content format
-    const contents: any[] = [];
-
-    // Map history (NextJS role 'tutor' maps to Gemini 'model')
-    if (history && history.length > 0) {
-      for (const turn of history) {
-        contents.push({
-          role: turn.role === "user" ? "user" : "model",
-          parts: [{ text: turn.text }],
+      if (isInformalBusinessGreeting && vocabularySuggestions.length === 0) {
+        vocabularySuggestions.push({
+          original: result.userTranscript,
+          suggestion: "Hello / Good morning",
+          context:
+            "In a job interview, use “Hello” or “Good morning/afternoon” for a more professional opening.",
         });
       }
-    }
-
-    // Prepare current turn parts
-    const currentParts: any[] = [];
-    if (audioBase64 && mimeType) {
-      currentParts.push({
-        inlineData: {
-          data: audioBase64,
-          mimeType: mimeType,
-        },
-      });
-    }
-
-    currentParts.push({
-      text: "Listen to my audio response (if provided) or read my input. Transcribe it, correct it, offer vocabulary improvements, pronunciation tips, and respond as my tutor.",
-    });
-
-    contents.push({
-      role: "user",
-      parts: currentParts,
-    });
-
-    try {
-      // Call Gemini 3.1 Flash Lite
-      const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              userTranscript: { type: "STRING" },
-              correctedTranscript: { type: "STRING" },
-              corrections: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    original: { type: "STRING" },
-                    corrected: { type: "STRING" },
-                    explanation: { type: "STRING" },
-                  },
-                  required: ["original", "corrected", "explanation"],
-                },
-              },
-              vocabularySuggestions: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    original: { type: "STRING" },
-                    suggestion: { type: "STRING" },
-                    context: { type: "STRING" },
-                  },
-                  required: ["original", "suggestion", "context"],
-                },
-              },
-              pronunciationTips: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    word: { type: "STRING" },
-                    tip: { type: "STRING" },
-                  },
-                  required: ["word", "tip"],
-                },
-              },
-              tutorText: { type: "STRING" },
-            },
-            required: [
-              "userTranscript",
-              "correctedTranscript",
-              "corrections",
-              "vocabularySuggestions",
-              "pronunciationTips",
-              "tutorText",
-            ],
-          },
-        },
-      });
-
-      const responseText = response.text;
-      if (!responseText) {
-        throw new Error("Empty response from Gemini.");
-      }
-
-      // Parse JSON response from Gemini
-      const geminiResult = JSON.parse(responseText);
-
-      // Synthesize tutorText to Speech
-      const audioBufferBase64 = await this.synthesizeSpeech(
-        geminiResult.tutorText,
-        voice,
-      );
 
       return {
-        userTranscript: geminiResult.userTranscript,
-        correctedTranscript: geminiResult.correctedTranscript,
-        corrections: geminiResult.corrections,
-        vocabularySuggestions: geminiResult.vocabularySuggestions,
-        pronunciationTips: geminiResult.pronunciationTips,
-        tutorText: geminiResult.tutorText,
-        audioBase64: audioBufferBase64,
+        ...result,
+        correctedTranscript: result.correctedTranscript || result.userTranscript,
+        corrections: Array.isArray(result.corrections) ? result.corrections : [],
+        vocabularySuggestions,
+        pronunciationTips: Array.isArray(result.pronunciationTips)
+          ? result.pronunciationTips
+          : [],
+        audioBase64: await this.synthesizeSpeech(result.tutorText, voice),
       };
     } catch (error) {
       console.error("Error processing tutor chat turn:", error);
       throw new BadRequestException(
-        `Failed to process conversation turn: ${error.message || error}`,
+        `Failed to process conversation turn: ${(error as Error).message || error}`,
       );
     }
   }
@@ -323,72 +156,20 @@ export class TutorService {
     request: TutorRequest & { voice?: string },
     clientApiKey?: string,
   ): Promise<FastTurnResponse> {
-    const { audioBase64, mimeType, history, mode, scenario, voice } = request;
-
-    if (!clientApiKey) {
-      throw new BadRequestException(
-        "Gemini API key is required. Please provide it in the settings panel.",
-      );
-    }
-
-    const ai = new GoogleGenAI({ apiKey: clientApiKey });
-    const systemInstruction = this.getSystemInstruction(mode, scenario);
-
-    const contents: any[] = [];
-    if (history && history.length > 0) {
-      for (const turn of history) {
-        contents.push({
-          role: turn.role === "user" ? "user" : "model",
-          parts: [{ text: turn.text }],
-        });
-      }
-    }
-
-    const currentParts: any[] = [];
-    if (audioBase64 && mimeType) {
-      currentParts.push({
-        inlineData: { data: audioBase64, mimeType },
-      });
-    }
-
-    currentParts.push({
-      text: "Listen to my audio response (if provided) or read my input. Transcribe it concisely and respond as my tutor.",
-    });
-
-    contents.push({ role: "user", parts: currentParts });
-
+    const { audioBase64, history = [], mode, scenario, voice } = request;
+    const apiKey = this.requireApiKey(clientApiKey);
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              userTranscript: { type: "STRING" },
-              tutorText: { type: "STRING" },
-            },
-            required: ["userTranscript", "tutorText"],
-          },
-        },
-      });
-
-      const responseText = response.text;
-      if (!responseText) throw new Error("Empty response from Gemini.");
-      const geminiResult = JSON.parse(responseText);
-
-      const audioBase64 = await this.synthesizeSpeech(geminiResult.tutorText, voice);
-
-      return {
-        userTranscript: geminiResult.userTranscript,
-        tutorText: geminiResult.tutorText,
+      const result = await this.callQwen<Omit<FastTurnResponse, "audioBase64">>(
+        apiKey,
+        this.getSystemInstruction(mode, scenario),
+        history,
+        `Transcribe my audio and respond as my tutor. Return ONLY valid JSON: {"userTranscript":"","tutorText":""}.`,
         audioBase64,
-      };
+      );
+      return { ...result, audioBase64: await this.synthesizeSpeech(result.tutorText, voice) };
     } catch (error) {
       console.error("Error processing fast chat turn:", error);
-      throw new BadRequestException(`Failed to process fast turn: ${error.message || error}`);
+      throw new BadRequestException(`Failed to process fast turn: ${(error as Error).message || error}`);
     }
   }
 
@@ -399,103 +180,19 @@ export class TutorService {
     request: TutorRequest,
     clientApiKey?: string,
   ): Promise<FeedbackResponse> {
-    const { audioBase64, mimeType, history, mode, scenario } = request;
-
-    if (!clientApiKey) {
-      throw new BadRequestException(
-        "Gemini API key is required. Please provide it in the settings panel.",
-      );
-    }
-
-    const ai = new GoogleGenAI({ apiKey: clientApiKey });
-    const systemInstruction = this.getSystemInstruction(mode, scenario);
-
-    const contents: any[] = [];
-    if (history && history.length > 0) {
-      for (const turn of history) {
-        contents.push({
-          role: turn.role === "user" ? "user" : "model",
-          parts: [{ text: turn.text }],
-        });
-      }
-    }
-
-    const currentParts: any[] = [];
-    if (audioBase64 && mimeType) {
-      currentParts.push({ inlineData: { data: audioBase64, mimeType } });
-    }
-
-    currentParts.push({
-      text: "Analyze my audio input for grammar errors, vocabulary improvements, and pronunciation tips.",
-    });
-
-    contents.push({ role: "user", parts: currentParts });
-
+    const { audioBase64, history = [], mode, scenario } = request;
+    const apiKey = this.requireApiKey(clientApiKey);
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              userTranscript: { type: "STRING" },
-              correctedTranscript: { type: "STRING" },
-              corrections: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    original: { type: "STRING" },
-                    corrected: { type: "STRING" },
-                    explanation: { type: "STRING" },
-                  },
-                  required: ["original", "corrected", "explanation"],
-                },
-              },
-              vocabularySuggestions: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    original: { type: "STRING" },
-                    suggestion: { type: "STRING" },
-                    context: { type: "STRING" },
-                  },
-                  required: ["original", "suggestion", "context"],
-                },
-              },
-              pronunciationTips: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    word: { type: "STRING" },
-                    tip: { type: "STRING" },
-                  },
-                  required: ["word", "tip"],
-                },
-              },
-            },
-            required: [
-              "userTranscript",
-              "correctedTranscript",
-              "corrections",
-              "vocabularySuggestions",
-              "pronunciationTips",
-            ],
-          },
-        },
-      });
-
-      const responseText = response.text;
-      if (!responseText) throw new Error("Empty feedback response from Gemini.");
-      return JSON.parse(responseText);
+      return await this.callQwen<FeedbackResponse>(
+        apiKey,
+        this.getSystemInstruction(mode, scenario),
+        history,
+        `Analyze my audio. Return ONLY valid JSON with this exact shape: {"userTranscript":"","correctedTranscript":"","corrections":[{"original":"","corrected":"","explanation":""}],"vocabularySuggestions":[{"original":"","suggestion":"","context":""}],"pronunciationTips":[{"word":"","tip":""}]}. Use empty arrays when appropriate.`,
+        audioBase64,
+      );
     } catch (error) {
       console.error("Error processing async feedback:", error);
-      throw new BadRequestException(`Failed to process feedback: ${error.message || error}`);
+      throw new BadRequestException(`Failed to process feedback: ${(error as Error).message || error}`);
     }
   }
 
@@ -508,21 +205,13 @@ export class TutorService {
     scenario?: string,
     clientApiKey?: string,
   ): Promise<ScoreReport> {
-    // Resolve API key from frontend
-
-    if (!clientApiKey) {
-      throw new BadRequestException(
-        "Gemini API key is required. Please provide it in the settings panel.",
-      );
-    }
+    const apiKey = this.requireApiKey(clientApiKey);
 
     if (!history || history.length === 0) {
       throw new BadRequestException(
         "Cannot evaluate an empty session history.",
       );
     }
-
-    const ai = new GoogleGenAI({ apiKey: clientApiKey });
 
     const evaluationPrompt = `
       You are an expert English language assessor. Evaluate the following speaking/conversation session history.
@@ -542,60 +231,16 @@ export class TutorService {
     `;
 
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
-        contents: evaluationPrompt,
-        config: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              fluencyScore: { type: "NUMBER" },
-              vocabularyScore: { type: "NUMBER" },
-              grammarScore: { type: "NUMBER" },
-              pronunciationScore: { type: "NUMBER" },
-              overallBand: { type: "NUMBER" },
-              feedbackSummary: { type: "STRING" },
-              commonMistakes: {
-                type: "ARRAY",
-                items: { type: "STRING" },
-              },
-              exampleImprovements: {
-                type: "ARRAY",
-                items: {
-                  type: "OBJECT",
-                  properties: {
-                    original: { type: "STRING" },
-                    improved: { type: "STRING" },
-                  },
-                  required: ["original", "improved"],
-                },
-              },
-            },
-            required: [
-              "fluencyScore",
-              "vocabularyScore",
-              "grammarScore",
-              "pronunciationScore",
-              "overallBand",
-              "feedbackSummary",
-              "commonMistakes",
-              "exampleImprovements",
-            ],
-          },
-        },
-      });
-
-      const responseText = response.text;
-      if (!responseText) {
-        throw new Error("Empty evaluation response from Gemini.");
-      }
-
-      return JSON.parse(responseText);
+      return await this.callQwen<ScoreReport>(
+        apiKey,
+        "You are an expert English language assessor. Always return only valid JSON without markdown.",
+        [],
+        `${evaluationPrompt}\nReturn ONLY valid JSON with this exact shape: {"fluencyScore":0,"vocabularyScore":0,"grammarScore":0,"pronunciationScore":0,"overallBand":0,"feedbackSummary":"","commonMistakes":[""],"exampleImprovements":[{"original":"","improved":""}]}.`,
+      );
     } catch (error) {
       console.error("Error evaluating session:", error);
       throw new BadRequestException(
-        `Failed to generate session evaluation: ${error.message || error}`,
+        `Failed to generate session evaluation: ${(error as Error).message || error}`,
       );
     }
   }
@@ -645,7 +290,7 @@ export class TutorService {
   }
 
   /**
-   * Returns system instructions for the Gemini tutor model.
+   * Returns system instructions for the Qwen tutor model.
    */
   private getSystemInstruction(
     mode: "ielts" | "business" | "casual",
@@ -655,7 +300,8 @@ export class TutorService {
       Always respond in valid JSON matching the schema provided. Do not include markdown formatting like \`\`\`json.
       Be extremely accurate when transcribing the user's speech. If the audio is completely silent or unrecognizable, respond with an empty transcript or a polite query.
       When providing grammatical corrections, find real errors in grammar, syntax, or phrasing.
-      When providing vocabulary suggestions, suggest higher-level synonyms or idiomatic phrasing.
+      When providing vocabulary suggestions, suggest higher-level synonyms, idiomatic phrasing, and context-appropriate register.
+      Always check whether the user's wording is suitably formal for the selected scenario, even when it is grammatically correct. In business scenarios, flag overly casual greetings or wording (for example, suggest "Hello" or "Good morning" instead of "Hi" in a job interview) as a vocabulary suggestion.
       When providing pronunciation tips, identify words that are commonly mispronounced or had speech pattern issues, and give short tips.
       Always respond as the tutor in tutorText.
     `;

@@ -65,7 +65,7 @@ export function LandingNav() {
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-primary/20 text-primary">
             <Sparkles className="h-3 w-3 animate-pulse-slow" />
             <span className="text-[11px] font-semibold tracking-wide uppercase font-outfit">
-              Gemini AI
+              Qwen AI
             </span>
           </div>
 

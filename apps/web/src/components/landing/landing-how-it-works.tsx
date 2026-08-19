@@ -8,9 +8,9 @@ const steps = [
   {
     number: '01',
     icon: <KeyRound className="h-6 w-6" />,
-    title: 'Add Your Gemini API Key',
+    title: 'Add Your Qwen API Key',
     description:
-      'Get a free Google Gemini API key in minutes. Paste it into the session setup — it stays in your browser, never on our servers.',
+      'Create an Alibaba Cloud Model Studio API key. Paste it into the session setup — it stays in your browser and is only forwarded for Qwen requests.',
     accent: 'from-violet-500 to-purple-600',
     detail: (
       <div className="mt-4 glass rounded-2xl px-4 py-3 border border-border/40 font-mono text-xs text-muted-foreground">
@@ -44,7 +44,7 @@ const steps = [
     icon: <BrainCircuit className="h-6 w-6" />,
     title: 'Have a Real Conversation',
     description:
-      'Speak naturally. The Gemini AI listens, responds, corrects your grammar in real time, and offers pronunciation tips inline.',
+      'Speak naturally. Qwen AI listens, responds, corrects your grammar, and offers pronunciation tips inline.',
     accent: 'from-emerald-500 to-teal-500',
     detail: (
       <div className="mt-4 space-y-2">

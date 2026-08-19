@@ -105,7 +105,7 @@ export default function TutorSessionContainer({
         <Alert variant="destructive" className="mb-4 shrink-0 animate-pulse">
           <AlertTitle>Rate Limit Active</AlertTitle>
           <AlertDescription>
-            Gemini free-tier rate limit hit. Please pause speaking for <strong>{countdown} seconds</strong>.
+            Qwen API rate limit hit. Please pause speaking for <strong>{countdown} seconds</strong>.
           </AlertDescription>
         </Alert>
       )}

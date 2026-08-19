@@ -344,7 +344,7 @@ export default function EvaluationDashboardContainer({
       {/* Print-only Footer details */}
       <div className="hidden print:block text-center text-[10px] text-muted-foreground border-t border-border/20 pt-4 mt-8">
         <p>Axiom Language Tutor Report — Generated on {new Date().toLocaleDateString()}</p>
-        <p className="mt-1">Analyze and master language patterns with Gemini AI.</p>
+        <p className="mt-1">Analyze and master language patterns with Qwen AI.</p>
       </div>
     </div>
   );

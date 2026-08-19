@@ -44,6 +44,7 @@ Thumbs.db
 .claude/settings.local.json
 
 .agents/
+.tools/
 
 # Next.js
 .next/

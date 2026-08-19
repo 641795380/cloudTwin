@@ -73,7 +73,7 @@ export function LandingCta() {
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-4 hover:text-primary/80"
             >
-              free Gemini API key
+              Qwen API key
             </a>{' '}
             — no credit card needed.
           </p>
