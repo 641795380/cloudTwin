@@ -1,4 +1,4 @@
-import { ChallengeEvaluation, MissionDraft, TrainingPlanResponse } from '@language-tutor/shared-types';
+import { EvaluationResult, MissionDraft, TrainingPlanResponse, TrainingResultStatus } from '@language-tutor/shared-types';
 
 const str = (v: unknown, fallback = '') => typeof v === 'string' ? v.trim() : fallback;
 const nullable = (v: unknown) => str(v) || null;
@@ -51,5 +51,37 @@ export function normalizeTrainingPlan(value: unknown): TrainingPlanResponse {
   return { modules };
 }
 
-const score=(v:unknown)=>Math.max(0,Math.min(100,Number(v)||0));
-export function normalizeEvaluation(value:unknown):ChallengeEvaluation{const v=(value&&typeof value==='object'?value:{}) as Record<string,any>;return {taskCompletion:score(v.taskCompletion),professionalAccuracy:score(v.professionalAccuracy),professionalVocabulary:score(v.professionalVocabulary),fluency:score(v.fluency),grammar:score(v.grammar),customerHandling:score(v.customerHandling),keyPoints:{covered:strings(v.keyPoints?.covered),missing:strings(v.keyPoints?.missing)},strengths:strings(v.strengths),improvements:strings(v.improvements),betterExpressions:Array.isArray(v.betterExpressions)?v.betterExpressions.map((x:any)=>({original:str(x?.original),better:str(x?.better),reason:str(x?.reason)})).filter((x:any)=>x.better):[]};}
+const requiredScore = (value: unknown, field: string) => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 100) {
+    throw new Error(`Invalid evaluation score: ${field}`);
+  }
+  return value;
+};
+
+export function resultStatusFor(overallScore: number): TrainingResultStatus {
+  return overallScore >= 80 ? 'PASSED' : overallScore >= 60 ? 'REVIEW_RECOMMENDED' : 'NEEDS_IMPROVEMENT';
+}
+
+export function normalizeEvaluation(value: unknown): EvaluationResult {
+  if (!value || typeof value !== 'object') throw new Error('Invalid evaluation response');
+  const v = value as Record<string, any>;
+  const job = v.jobCapability as Record<string, unknown> | undefined;
+  const language = v.language as Record<string, unknown> | undefined;
+  const taskCompletion = requiredScore(job?.taskCompletion, 'jobCapability.taskCompletion');
+  const professionalAccuracy = requiredScore(job?.professionalAccuracy, 'jobCapability.professionalAccuracy');
+  const customerHandling = requiredScore(job?.customerHandling, 'jobCapability.customerHandling');
+  const professionalVocabulary = requiredScore(language?.professionalVocabulary, 'language.professionalVocabulary');
+  const fluency = requiredScore(language?.fluency, 'language.fluency');
+  const grammar = requiredScore(language?.grammar, 'language.grammar');
+  const overallScore = Math.round(taskCompletion * 0.25 + professionalAccuracy * 0.25 + customerHandling * 0.2 + professionalVocabulary * 0.1 + fluency * 0.1 + grammar * 0.1);
+  return {
+    overallScore,
+    jobCapability: { taskCompletion, professionalAccuracy, customerHandling },
+    language: { professionalVocabulary, fluency, grammar },
+    strengths: strings(v.strengths),
+    improvements: strings(v.improvements),
+    missedKeyPoints: strings(v.missedKeyPoints),
+    betterExpressions: Array.isArray(v.betterExpressions) ? v.betterExpressions.map((item: any) => ({ original: str(item?.original), improved: str(item?.improved), explanation: str(item?.explanation) })).filter((item: any) => item.improved) : [],
+    summary: str(v.summary),
+  };
+}

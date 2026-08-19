@@ -1,16 +1,30 @@
-import { CloudTwinStoreV2, Mission, MissionDraft, TrainingModule } from '@language-tutor/shared-types';
+import { CloudTwinStoreV2, Mission, MissionDraft, TrainingModule, TrainingSessionResult } from '@language-tutor/shared-types';
 import { demoStore } from './fixtures';
 
 const KEY = 'cloudtwin-store-v2';
 const LEGACY_KEY = 'cloudtwin-store-v1';
 const cloneDemo = (): CloudTwinStoreV2 => JSON.parse(JSON.stringify(demoStore));
 
+function migrateAttempt(value: any): TrainingSessionResult | null {
+  if (!value || typeof value !== 'object') return null;
+  if (value.sessionId && value.evaluationStatus) return value as TrainingSessionResult;
+  // Older local-only attempts cannot be safely promoted to the strict evaluation schema.
+  // Keep their conversation for auditability and mark evaluation as failed instead of inventing scores.
+  return {
+    sessionId: value.id || crypto.randomUUID(), missionId: value.missionId, moduleId: value.moduleId,
+    startedAt: value.createdAt || new Date().toISOString(), completedAt: value.createdAt || new Date().toISOString(),
+    conversation: Array.isArray(value.history) ? value.history.map((turn: any) => ({ role: turn.role === 'assistant' ? 'customer' : 'user', text: String(turn.text || '') })) : [],
+    evaluation: null, overallScore: null, resultStatus: null, evaluationStatus: 'FAILED',
+    evaluationError: '旧版评价记录不符合当前评分结构，请重新完成评价。',
+  };
+}
+
 export function readCloudTwinStore(): CloudTwinStoreV2 {
   if (typeof window === 'undefined') return cloneDemo();
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY) || 'null');
     if ((parsed?.version === 1 || parsed?.version === 2) && Array.isArray(parsed.missions) && Array.isArray(parsed.modules)) {
-      const migrated: CloudTwinStoreV2={...parsed,version:2,attempts:Array.isArray(parsed.attempts)?parsed.attempts:[],planNotices:Array.isArray(parsed.planNotices)?parsed.planNotices:[]};
+      const migrated: CloudTwinStoreV2={...parsed,version:2,attempts:Array.isArray(parsed.attempts)?parsed.attempts.map(migrateAttempt).filter(Boolean):[],planNotices:Array.isArray(parsed.planNotices)?parsed.planNotices:[]};
       localStorage.setItem(KEY,JSON.stringify(migrated));return migrated;
     }
   } catch { /* reset corrupt local data */ }
