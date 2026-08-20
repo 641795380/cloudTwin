@@ -11,7 +11,19 @@ export class BailianAgentService implements AiModelProvider {
   }
 
   async generateStructured<T>(request: AiModelRequest) {
-    return this.parseStructured<T>(await this.requestAgent(request));
+    // 百炼偶发返回截断/不合法的 JSON，解析失败时自动重试，降低"结构无法解析"报错概率
+    const maxAttempts = 3;
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        return this.parseStructured<T>(await this.requestAgent(request));
+      } catch (error) {
+        lastError = error;
+        const retryable = error instanceof AiProviderError && error.code === 'invalid_response';
+        if (!retryable || attempt === maxAttempts) throw error;
+      }
+    }
+    throw lastError;
   }
 
   generateWithAudio<T>(request: AiAudioModelRequest) {
@@ -27,8 +39,8 @@ export class BailianAgentService implements AiModelProvider {
   }
 
   private async requestAgent(request: AiModelRequest) {
-    const appId = process.env.BAILIAN_APP_ID;
-    if (!appId) throw new AiProviderError('invalid_response', 'BAILIAN_APP_ID is not configured.');
+    const appId = this.appIdFor(request.task);
+    if (!appId) throw new AiProviderError('invalid_response', `Bailian App ID is not configured for task "${request.task || 'legacy'}".`);
     const apiKey = process.env.BAILIAN_API_KEY || process.env.DASHSCOPE_API_KEY || request.apiKey;
     if (!apiKey) throw new AiProviderError('authentication', 'Bailian API Key is required.', 401);
     const conversation = (request.history || []).map(message => `${message.role === 'assistant' ? 'Assistant' : 'User'}: ${message.text}`).join('\n');
@@ -52,6 +64,20 @@ export class BailianAgentService implements AiModelProvider {
     const text = payload.output?.text;
     if (typeof text !== 'string' || !text.trim()) throw new AiProviderError('invalid_response', 'Bailian Agent returned an empty response.', response.status);
     return text.trim();
+  }
+
+  private appIdFor(task?: AiModelRequest['task']) {
+    const configured: Partial<Record<NonNullable<AiModelRequest['task']>, string | undefined>> = {
+      'mission-analysis': process.env.BAILIAN_APP_ID_MISSION,
+      'training-plan': process.env.BAILIAN_APP_ID_TRAINING,
+      'coach-response': process.env.BAILIAN_APP_ID_COACH,
+      'challenge-response': process.env.BAILIAN_APP_ID_CHALLENGE || process.env.BAILIAN_APP_ID_COACH,
+      evaluation: process.env.BAILIAN_APP_ID_EVALUATION,
+      'coach-audio': undefined,
+      'challenge-audio': undefined,
+      legacy: undefined,
+    };
+    return configured[task || 'legacy'] || process.env.BAILIAN_APP_ID;
   }
 
   private parseStructured<T>(text: string): T {

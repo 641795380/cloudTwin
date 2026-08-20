@@ -51,6 +51,11 @@ export interface TrainingPlanResponse { modules: Omit<TrainingModule, 'id' | 'mi
 export interface LanguageCorrection { original: string; corrected: string; explanation: string; }
 export interface CoachTurnResponse {
   userTranscript: string; coachText: string; audioBase64: string;
+  completedObjectiveIndexes: number[];
+  objectiveEvidence: Array<{ objectiveIndex: number; evidence: string }>;
+  primaryIssue?: string;
+  coachTip?: string;
+  suggestedExpression?: string;
   corrections: LanguageCorrection[];
   vocabularySuggestions: Array<{ original: string; suggestion: string; context: string }>;
   pronunciationTips: Array<{ word: string; tip: string }>;
@@ -78,6 +83,21 @@ export interface EvaluationResult {
   missedKeyPoints: string[];
   betterExpressions: Array<{ original: string; improved: string; explanation: string }>;
   summary: string;
+  progressSummary?: string;
+  nextTrainingFocus?: string[];
+  comparison?: {
+    previousSessionId: string;
+    previousOverallScore: number;
+    overallScoreChange: number;
+    dimensions: {
+      taskCompletion: number;
+      professionalAccuracy: number;
+      customerHandling: number;
+      professionalVocabulary: number;
+      fluency: number;
+      grammar: number;
+    };
+  };
 }
 export interface EvaluationResponse { evaluation: EvaluationResult; overallScore: number; resultStatus: TrainingResultStatus; evaluationStatus: 'COMPLETED'; }
 export interface CloudTwinConversationTurn { role: 'user' | 'assistant'; text: string; }

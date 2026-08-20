@@ -28,7 +28,7 @@ export default function ConversationPaneContainer({
   });
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 border-border/30 bg-card/25 backdrop-blur-sm rounded-xl overflow-hidden w-full h-full">
+    <Card className="flex-1 flex flex-col min-h-0 min-w-0 border-border/30 bg-card/25 backdrop-blur-sm rounded-xl overflow-hidden w-full h-full">
       {/* Card Header matching status style */}
       <CardHeader className="pb-2 flex flex-row items-center justify-between shrink-0 border-b border-border/10 py-3 px-4">
         <CardTitle className="text-xs font-bold text-muted-foreground/80 font-outfit uppercase tracking-wider">
@@ -40,7 +40,7 @@ export default function ConversationPaneContainer({
       {/* Scrollable Conversation Viewport */}
       <CardContent 
         ref={containerRef}
-        className="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-5 scrollbar-thin"
+        className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-4 md:p-6 flex flex-col gap-5 scrollbar-thin"
         style={{ contentVisibility: 'auto' }}
       >
         {messages.length === 0 ? (
@@ -60,17 +60,17 @@ export default function ConversationPaneContainer({
             return (
               <div 
                 key={message.id}
-                className="flex flex-col gap-2 animate-fade-in border-b border-border/5 pb-4 last:border-b-0 last:pb-0"
+                className="flex min-w-0 flex-col gap-2 animate-fade-in border-b border-border/5 pb-4 last:border-b-0 last:pb-0"
               >
                 {/* Labeled Direct Message Row */}
-                <p className="text-sm md:text-base leading-relaxed">
+                <p className="min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm md:text-base leading-relaxed">
                   <span className={`font-black font-outfit mr-2 select-none ${
                     isTutor ? 'text-primary' : 'text-foreground/90'
                   }`}>
                     {isTutor ? 'AI：' : '你：'}
                   </span>
                   {isTutor ? (
-                    <span className="text-foreground/85 font-sans">{message.text}</span>
+                    <span className="font-sans text-foreground/85">{message.text}</span>
                   ) : (
                     renderHighlightedText(message.text, message.corrections)
                   )}

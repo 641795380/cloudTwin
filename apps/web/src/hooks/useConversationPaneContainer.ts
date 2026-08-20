@@ -50,9 +50,11 @@ export function useConversationPaneContainer({
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(word);
+      const savedVoice = localStorage.getItem('language-tutor-voice') || 'en-US-AriaNeural';
+      const locale = savedVoice.substring(0, 5); // 'en-US'
+
       const voices = window.speechSynthesis.getVoices();
-      utterance.lang = 'en-US';
-      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith('en-us'));
+      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase()));
       if (matchedVoice) {
         utterance.voice = matchedVoice;
       }
@@ -93,7 +95,7 @@ export function useConversationPaneContainer({
     if (!showCorrections || !corrections || corrections.length === 0) {
       return React.createElement(
         'span',
-        { className: 'font-sans text-sm md:text-base leading-relaxed' },
+        { className: 'font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm md:text-base leading-relaxed' },
         text
       );
     }
@@ -140,7 +142,7 @@ export function useConversationPaneContainer({
         elements.push(
           React.createElement(
             'span',
-            { key: `text-${lastIndex}`, className: 'font-sans text-sm md:text-base leading-relaxed' },
+            { key: `text-${lastIndex}`, className: 'font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm md:text-base leading-relaxed' },
             text.substring(lastIndex, match.start)
           )
         );

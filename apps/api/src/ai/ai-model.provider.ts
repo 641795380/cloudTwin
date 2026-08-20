@@ -6,6 +6,8 @@ export type AiModelMessage = {
 export type AiModelTask =
   | 'mission-analysis'
   | 'training-plan'
+  | 'coach-response'
+  | 'challenge-response'
   | 'evaluation'
   | 'coach-audio'
   | 'challenge-audio'

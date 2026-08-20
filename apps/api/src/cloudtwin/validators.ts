@@ -83,5 +83,7 @@ export function normalizeEvaluation(value: unknown): EvaluationResult {
     missedKeyPoints: strings(v.missedKeyPoints),
     betterExpressions: Array.isArray(v.betterExpressions) ? v.betterExpressions.map((item: any) => ({ original: str(item?.original), improved: str(item?.improved), explanation: str(item?.explanation) })).filter((item: any) => item.improved) : [],
     summary: str(v.summary),
+    progressSummary: str(v.progressSummary),
+    nextTrainingFocus: strings(v.nextTrainingFocus),
   };
 }

@@ -5,6 +5,7 @@ import { MissionService } from './mission.service';
 import { TrainingService } from './training.service';
 import { ConversationService } from './conversation.service';
 import { SpeechModule } from '../speech/speech.module';
+import { PersistenceModule } from '../persistence/persistence.module';
 
-@Module({ imports: [AiModule, SpeechModule], controllers: [CloudTwinController], providers: [MissionService, TrainingService, ConversationService] })
+@Module({ imports: [AiModule, SpeechModule, PersistenceModule], controllers: [CloudTwinController], providers: [MissionService, TrainingService, ConversationService] })
 export class CloudTwinModule {}

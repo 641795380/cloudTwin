@@ -51,66 +51,67 @@
 
 
 
+/* OpenAvatarChat 同款深紫夜色主题（强制暗色，:root 与 .dark 保持一致） */
 :root {
-  --background: 230 25% 98%;
-  --foreground: 224 60% 6%;
+  --background: 248 51% 9%;          /* #0e0b22 */
+  --foreground: 250 45% 96%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 224 60% 6%;
+  --card: 249 50% 14%;               /* #171236 */
+  --card-foreground: 250 45% 96%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 224 60% 6%;
+  --popover: 249 46% 17%;
+  --popover-foreground: 250 45% 96%;
 
-  --primary: 258 88% 60%;
+  --primary: 252 100% 68%;           /* #7c5cff */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 225 20% 94%;
-  --secondary-foreground: 224 40% 20%;
+  --secondary: 250 42% 20%;
+  --secondary-foreground: 251 80% 88%;
 
-  --muted: 225 20% 94%;
-  --muted-foreground: 220 15% 48%;
+  --muted: 250 42% 18%;
+  --muted-foreground: 250 26% 70%;
 
-  --accent: 258 70% 94%;
-  --accent-foreground: 258 88% 40%;
+  --accent: 251 46% 24%;
+  --accent-foreground: 252 92% 86%;  /* #c4b5fd */
 
-  --destructive: 0 84.2% 60.2%;
+  --destructive: 0 72% 56%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 220 18% 88%;
-  --input: 220 18% 88%;
-  --ring: 258 88% 60%;
+  --border: 251 42% 27%;
+  --input: 251 42% 24%;
+  --ring: 252 100% 68%;
 
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: 232 28% 6%;
-  --foreground: 210 25% 96%;
+  --background: 248 51% 9%;
+  --foreground: 250 45% 96%;
 
-  --card: 230 24% 9%;
-  --card-foreground: 210 25% 96%;
+  --card: 249 50% 14%;
+  --card-foreground: 250 45% 96%;
 
-  --popover: 230 24% 9%;
-  --popover-foreground: 210 25% 96%;
+  --popover: 249 46% 17%;
+  --popover-foreground: 250 45% 96%;
 
-  --primary: 262 88% 68%;
+  --primary: 252 100% 68%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 228 20% 14%;
-  --secondary-foreground: 210 25% 96%;
+  --secondary: 250 42% 20%;
+  --secondary-foreground: 251 80% 88%;
 
-  --muted: 228 20% 14%;
-  --muted-foreground: 218 15% 58%;
+  --muted: 250 42% 18%;
+  --muted-foreground: 250 26% 70%;
 
-  --accent: 258 40% 18%;
-  --accent-foreground: 262 88% 78%;
+  --accent: 251 46% 24%;
+  --accent-foreground: 252 92% 86%;
 
-  --destructive: 0 62.8% 42%;
+  --destructive: 0 72% 56%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 228 20% 16%;
-  --input: 228 20% 16%;
-  --ring: 262 88% 68%;
+  --border: 251 42% 27%;
+  --input: 251 42% 24%;
+  --ring: 252 100% 68%;
 }
 
 
@@ -128,6 +129,142 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================
+   PHONE SHELL（OpenAvatarChat 同款竖屏手机壳）
+   ============================ */
+.phone-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(1100px 760px at 18% -6%, #1b1440 0%, transparent 62%),
+    radial-gradient(950px 680px at 88% 104%, #171057 0%, transparent 58%),
+    linear-gradient(160deg, #0c0a1e 0%, #060512 100%);
+}
+
+.phone-shell {
+  width: 430px;
+  max-width: 100%;
+  height: min(932px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  border-radius: 44px;
+  background: #0e0b22;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, 0.6),
+    0 0 0 8px rgba(255, 255, 255, 0.02),
+    0 0 70px rgba(124, 92, 255, 0.14);
+  /* 建立包含块，让内部 position: fixed 元素被限制在壳内 */
+  transform: translateZ(0);
+}
+
+.phone-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  container-name: phone-screen;
+  container-type: inline-size;
+  background: linear-gradient(180deg, #241a52 0%, #171236 42%, #0e0b22 100%);
+}
+
+/* Challenge sessions live inside a 430px phone shell even on wide desktop
+   viewports, so viewport breakpoints cannot decide when the two-column layout
+   fits. Size the layout from the phone-screen container instead. */
+.challenge-session {
+  min-height: calc(100vh - 4rem);
+  padding-bottom: 6rem;
+}
+
+.challenge-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.challenge-conversation {
+  min-height: 26rem;
+}
+
+@container phone-screen (min-width: 900px) {
+  .challenge-session {
+    height: calc(100vh - 4rem);
+    min-height: 0;
+    padding-bottom: 1.25rem;
+  }
+
+  .challenge-layout {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .challenge-conversation {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 519px) {
+  .phone-stage {
+    padding: 0;
+  }
+  .phone-shell {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* 嵌入模式：运行在 OpenAvatarChat 演练页 iframe 内时去掉手机壳，全屏填充宿主容器 */
+html.embedded .phone-stage {
+  padding: 0;
+  background: #0e0b22;
+}
+html.embedded .phone-shell {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* ============================
+   OAC 品牌渐变工具类
+   ============================ */
+.brand-gradient-text {
+  background: linear-gradient(120deg, #c4b5fd 0%, #8b9cf9 50%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-gradient {
+  background: linear-gradient(135deg, #7c5cff 0%, #5b7bf7 55%, #38bdf8 100%);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(91, 108, 247, 0.35);
+}
+
+.hero-gradient {
+  background:
+    radial-gradient(420px 260px at 88% -20%, rgba(103, 232, 249, 0.18) 0%, transparent 70%),
+    linear-gradient(135deg, #372a7e 0%, #241a52 55%, #1a1340 100%);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+}
+
+.tag-chip {
+  background: rgba(124, 92, 255, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #cabffc;
 }
 
 /* ============================

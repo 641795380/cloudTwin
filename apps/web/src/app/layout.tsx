@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import { ThemeProvider } from '../components/theme-provider';
+import { EmbeddedMode } from '../components/cloudtwin/EmbeddedMode';
 
 export const metadata: Metadata = {
   title: 'CloudTwin — AI 任务式语言训练',
@@ -28,12 +29,17 @@ export default function RootLayout({
       <body className="h-full font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="dark"
+          forcedTheme="dark"
           disableTransitionOnChange
           storageKey="tutor-theme"
         >
-          {children}
+          <EmbeddedMode />
+          <div className="phone-stage">
+            <div className="phone-shell">
+              <div className="phone-screen">{children}</div>
+            </div>
+          </div>
         </ThemeProvider>
         <Analytics />
       </body>
