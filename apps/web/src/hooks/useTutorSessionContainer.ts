@@ -137,7 +137,8 @@ export function useTutorSessionContainer({
       for (let i = 0; i < binaryString.length; i++) {
         bytes[i] = binaryString.charCodeAt(i);
       }
-      const blob = new Blob([bytes], { type: 'audio/mp3' });
+      const isWav = bytes.length >= 4 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+      const blob = new Blob([bytes], { type: isWav ? 'audio/wav' : 'audio/mpeg' });
       const audioUrl = URL.createObjectURL(blob);
       audioUrlRef.current = audioUrl;
 

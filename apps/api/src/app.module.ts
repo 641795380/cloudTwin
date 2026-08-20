@@ -9,7 +9,9 @@ import { CloudTwinModule } from './cloudtwin/cloudtwin.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      // Nx may start Nest from either the repository root or apps/api.
+      // Load both layouts so server-only credentials survive watch rebuilds.
+      envFilePath: ['.env', 'apps/api/.env', '../../.env'],
     }),
     TutorModule,
     CloudTwinModule,

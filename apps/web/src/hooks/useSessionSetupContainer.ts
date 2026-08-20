@@ -15,7 +15,7 @@ export function useSessionSetupContainer({
 }: UseSessionSetupContainerProps) {
   const [mode, setMode] = useState<ConversationMode | null>(null);
   const [scenario, setScenario] = useState<string>('');
-  const [voice, setVoice] = useState('en-US-AriaNeural');
+  const [voice, setVoice] = useState('Jennifer');
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -24,9 +24,9 @@ export function useSessionSetupContainer({
   useEffect(() => {
     setIsMounted(true);
     if (typeof window !== 'undefined') {
-      const savedVoice =
-        localStorage.getItem('language-tutor-voice') || 'en-US-AriaNeural';
-      setVoice(savedVoice);
+      const savedVoice = localStorage.getItem('language-tutor-voice');
+      const supportedVoices = ['Jennifer', 'Kai', 'Cherry', 'Serena', 'Nofish'];
+      setVoice(savedVoice && supportedVoices.includes(savedVoice) ? savedVoice : 'Jennifer');
     }
   }, []);
 

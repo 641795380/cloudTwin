@@ -39,27 +39,11 @@ interface SessionSetupContainerProps {
 }
 
 const VOICES = [
-  { value: "en-US-AriaNeural", label: "Aria", accent: "US Female", flag: "🇺🇸" },
-  { value: "en-US-GuyNeural", label: "Guy", accent: "US Male", flag: "🇺🇸" },
-  {
-    value: "en-GB-SoniaNeural",
-    label: "Sonia",
-    accent: "英式女声",
-    flag: "🇬🇧",
-  },
-  { value: "en-GB-RyanNeural", label: "Ryan", accent: "英式男声", flag: "🇬🇧" },
-  {
-    value: "en-AU-NatashaNeural",
-    label: "Natasha",
-    accent: "澳式女声",
-    flag: "🇦🇺",
-  },
-  {
-    value: "en-IN-NeerjaNeural",
-    label: "Neerja",
-    accent: "印度女声",
-    flag: "🇮🇳",
-  },
+  { value: "Jennifer", label: "Jennifer", accent: "电影质感美式女声", flag: "🇺🇸" },
+  { value: "Kai", label: "Kai", accent: "沉稳男声", flag: "🎙️" },
+  { value: "Cherry", label: "Cherry", accent: "阳光亲切女声", flag: "✨" },
+  { value: "Serena", label: "Serena", accent: "温柔女声", flag: "🌙" },
+  { value: "Nofish", label: "Nofish", accent: "自然男声", flag: "🎧" },
 ];
 
 const MODES = [

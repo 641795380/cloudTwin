@@ -17,8 +17,11 @@ export function useCoachSession() {
     setEvaluation(nextEvaluation);
     setStage('feedback');
   };
-  const continueAfterFeedback = () => setStage(evaluation && passedCoachAttempt(evaluation) ? 'passed' : 'retry');
+  // Reaching the checklist threshold unlocks Challenge, but never ends practice.
+  // The learner decides when to leave Coach instead of being locked out automatically.
+  const continueAfterFeedback = () => setStage('retry');
   const retry = () => setStage('retry');
+  const readyForChallenge = Boolean(evaluation && passedCoachAttempt(evaluation));
 
-  return { stage, evaluation, attempts, checklist: evaluation?.checklist || openingChecklist, showDemo, startTry, submitMockAttempt, continueAfterFeedback, retry };
+  return { stage, evaluation, attempts, checklist: evaluation?.checklist || openingChecklist, readyForChallenge, showDemo, startTry, submitMockAttempt, continueAfterFeedback, retry };
 }

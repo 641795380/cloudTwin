@@ -6,7 +6,14 @@ import { SpeechSynthesisProvider } from './speech-synthesis.provider';
 export class SpeechSynthesisService implements SpeechSynthesisProvider {
   async synthesize(text: string, voice?: string): Promise<string | null> {
     const tts = new MsEdgeTTS();
-    const selectedVoice = voice || 'en-US-AriaNeural';
+    const edgeVoices: Record<string, string> = {
+      Jennifer: 'en-US-AriaNeural',
+      Cherry: 'en-US-AriaNeural',
+      Serena: 'en-GB-SoniaNeural',
+      Kai: 'en-US-GuyNeural',
+      Nofish: 'en-GB-RyanNeural',
+    };
+    const selectedVoice = edgeVoices[voice || ''] || voice || 'en-US-AriaNeural';
 
     try {
       await tts.setMetadata(

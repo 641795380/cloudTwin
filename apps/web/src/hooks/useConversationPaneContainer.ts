@@ -50,11 +50,9 @@ export function useConversationPaneContainer({
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(word);
-      const savedVoice = localStorage.getItem('language-tutor-voice') || 'en-US-AriaNeural';
-      const locale = savedVoice.substring(0, 5); // 'en-US'
-
       const voices = window.speechSynthesis.getVoices();
-      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase()));
+      utterance.lang = 'en-US';
+      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith('en-us'));
       if (matchedVoice) {
         utterance.voice = matchedVoice;
       }
