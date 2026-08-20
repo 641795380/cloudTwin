@@ -2,6 +2,15 @@ packages:
   - apps/*
   - libs/*
 
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  less: true
+  msedge-tts: true
+  nx: true
+  sharp: true
+  unrs-resolver: true
+
 autoInstallPeers: true
 
 onlyBuiltDependencies:
