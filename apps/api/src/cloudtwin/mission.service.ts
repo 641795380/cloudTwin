@@ -8,7 +8,7 @@ import { toCloudTwinProviderException } from './provider-error';
 export class MissionService {
   constructor(@Inject(AI_MODEL_PROVIDER) private readonly model: AiModelProvider) {}
   async analyze(rawRequirement: string, apiKey?: string): Promise<MissionDraft> {
-    if (!apiKey) throw new BadRequestException('请先配置 Qwen API Key。');
+    if (!apiKey) throw new BadRequestException('请先配置百炼 API Key。');
     if (!rawRequirement?.trim()) throw new BadRequestException('请输入工作任务需求。');
     try {
       const result = await this.model.generateStructured<unknown>({

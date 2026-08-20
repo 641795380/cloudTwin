@@ -470,7 +470,7 @@ export default function SessionSetupContainer({
                   <div className="p-1.5 rounded-lg bg-primary/10">
                     <Key className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  Qwen API Key
+                  百炼 API Key
                 </Label>
                 <a
                   href="https://bailian.console.aliyun.com/"

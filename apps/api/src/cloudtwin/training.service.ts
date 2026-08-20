@@ -8,7 +8,7 @@ import { toCloudTwinProviderException } from './provider-error';
 export class TrainingService {
   constructor(@Inject(AI_MODEL_PROVIDER) private readonly model: AiModelProvider) {}
   async plan(mission: MissionDraft, profile: EmployeeProfile, apiKey?: string): Promise<TrainingPlanResponse> {
-    if (!apiKey) throw new BadRequestException('请先配置 Qwen API Key。');
+    if (!apiKey) throw new BadRequestException('请先配置百炼 API Key。');
     try {
       const result = await this.model.generateStructured<unknown>({
         apiKey, task: 'training-plan', systemInstruction: 'You create capability-based business English training plans as strict JSON.',

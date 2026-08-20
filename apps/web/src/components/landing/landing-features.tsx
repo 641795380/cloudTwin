@@ -128,7 +128,7 @@ const features: Feature[] = [
     icon: <Zap className="h-6 w-6" />,
     title: '快速开始会话',
     description:
-      '无需注册或订阅，填入自己的 Qwen API Key 即可开始练习。',
+      '无需注册或订阅，填入自己的百炼 API Key 即可开始练习。',
     accent: 'from-yellow-500 to-orange-500',
   },
   {

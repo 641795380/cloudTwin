@@ -72,7 +72,7 @@ export function LandingCta() {
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-4 hover:text-primary/80"
             >
-              Qwen API Key
+              百炼 API Key
             </a>{' '}
             ，无需绑定信用卡。
           </p>

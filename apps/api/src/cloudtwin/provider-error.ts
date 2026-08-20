@@ -9,7 +9,7 @@ export function toCloudTwinProviderException(error: unknown): never {
       ? HttpStatus.TOO_MANY_REQUESTS
       : HttpStatus.BAD_GATEWAY;
   const message = error.code === 'invalid_response'
-    ? 'Qwen 返回的结构无法解析，请重新生成。'
+    ? 'AI 服务返回的结构无法解析，请重新生成。'
     : error.message;
   throw new HttpException(message, status);
 }

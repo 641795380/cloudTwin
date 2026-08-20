@@ -10,7 +10,7 @@ type TurnBody = { mission: Mission; module: TrainingModule; history: CloudTwinCo
 @Injectable()
 export class ConversationService {
   constructor(@Inject(AI_MODEL_PROVIDER) private readonly model: AiModelProvider, @Inject(SPEECH_SYNTHESIS_PROVIDER) private readonly speech: SpeechSynthesisProvider) {}
-  private key(apiKey?: string) { if (!apiKey) throw new BadRequestException('请先配置 Qwen API Key。'); return apiKey; }
+  private key(apiKey?: string) { if (!apiKey) throw new BadRequestException('请先配置百炼 API Key。'); return apiKey; }
 
   async coach(body: TurnBody, apiKey?: string): Promise<CoachTurnResponse> {
     const key = this.key(apiKey);

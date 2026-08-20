@@ -8,7 +8,7 @@ const steps = [
   {
     number: '01',
     icon: <KeyRound className="h-6 w-6" />,
-    title: '添加 Qwen API Key',
+    title: '添加百炼 API Key',
     description:
       '在阿里云百炼创建 API Key，并粘贴到会话设置中。Key 仅保存在浏览器并用于 Qwen 请求。',
     accent: 'from-violet-500 to-purple-600',

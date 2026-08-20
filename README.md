@@ -132,15 +132,16 @@ CORS_ORIGIN=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
-模型按任务路由，默认无需额外配置：Mission 分析、Training Plan 和 Evaluation 使用 `qwen3-8b`，语音 Coach/Challenge 使用 `qwen-audio-turbo`。可在 `apps/api/.env` 覆盖：
+文本业务能力通过百炼智能体应用提供，语音转写仍使用 `qwen-audio-turbo`。在 `apps/api/.env` 配置智能体应用 ID：
 
 ```env
-QWEN_MODEL_TEXT=qwen3-8b
-QWEN_MODEL_MISSION=qwen3-8b
-QWEN_MODEL_PLAN=qwen3-8b
-QWEN_MODEL_EVALUATION=qwen3-8b
+BAILIAN_APP_ID=YOUR_BAILIAN_APP_ID
+# 子业务空间应用需要时再配置：
+# BAILIAN_WORKSPACE_ID=YOUR_WORKSPACE_ID
 QWEN_MODEL_AUDIO=qwen-audio-turbo
 ```
+
+API Key 可继续由前端设置页通过 `x-api-key` 传递。部署环境也可以使用仅存在于服务端的 `BAILIAN_API_KEY` 或 `DASHSCOPE_API_KEY`，不要把真实密钥提交到 Git。
 
 也可以通过 `NEXT_PUBLIC_QWEN_API_KEY` 为前端预设百炼 API Key，但更推荐启动后在页面设置中填写。密钥会通过 `x-api-key` 请求头发送到后端，请勿将真实密钥提交到 Git 仓库。
 
