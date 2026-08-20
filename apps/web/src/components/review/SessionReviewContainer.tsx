@@ -25,7 +25,7 @@ export function SessionReviewContainer({ missionId, moduleId }: { missionId: str
     try {
       const base = process.env.NEXT_PUBLIC_API_URL || '';
       const history = attempt.conversation.map(turn => ({ role: turn.role === 'customer' ? 'assistant' as const : 'user' as const, text: turn.text }));
-      const response = await fetch(`${base}/api/cloudtwin/challenge/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': localStorage.getItem('language-tutor-api-key') || '' }, body: JSON.stringify({ mission, module, history }) });
+      const response = await fetch(`${base}/api/cloudtwin/challenge/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mission, module, history }) });
       const result: EvaluationResponse | null = await response.json().catch(() => null);
       if (!response.ok || !result?.evaluation) throw new Error((result as any)?.message || '评分生成失败，请重新生成。');
       const completed: TrainingSessionResult = { ...attempt, completedAt: new Date().toISOString(), evaluation: result.evaluation, overallScore: result.overallScore, resultStatus: result.resultStatus, evaluationStatus: 'COMPLETED', evaluationError: undefined };

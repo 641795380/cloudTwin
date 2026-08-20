@@ -64,18 +64,7 @@ export function LandingCta() {
             <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
 
-          <p className="mt-6 text-sm text-muted-foreground">
-            使用你自己的{' '}
-            <a
-              href="https://bailian.console.aliyun.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
-            >
-              百炼 API Key
-            </a>{' '}
-            ，无需绑定信用卡。
-          </p>
+          <p className="mt-6 text-sm text-muted-foreground">无需配置 API Key，直接开始练习。</p>
         </motion.div>
       </div>
     </section>

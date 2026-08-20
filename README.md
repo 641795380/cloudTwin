@@ -32,7 +32,7 @@ Omni、真正的 token streaming / dual-pass、数据库账号体系、RAG 和 H
 - **自然语音播放**：使用 Microsoft Edge TTS 合成教师回复，支持多种英语口音。
 - **双阶段接口预留**：后端已有快速回复与异步反馈接口，但前端尚未接入完整 dual-pass 流程。
 - **会话总结**：从流利度、词汇、语法和发音四个维度生成评分与改进建议。
-- **自带密钥**：百炼 API Key 由用户在前端设置，不需要在服务端集中托管。
+- **服务端凭证**：百炼 API Key 仅配置在后端环境变量中，不会发送到浏览器。
 
 ## 当前架构（Phase 3）
 
@@ -106,7 +106,7 @@ language-tutor/
 
 - Node.js 22（基线验证版本：22.22.0）
 - pnpm 11（基线验证版本：11.22.0）
-- 可用的[阿里云百炼 API Key](https://bailian.console.aliyun.com/)
+- 已创建的百炼智能体应用及对应 API Key
 - 支持 `MediaRecorder` 的现代浏览器，建议使用 Chrome、Edge 或 Firefox
 
 ### 1. 安装依赖
@@ -141,9 +141,7 @@ BAILIAN_APP_ID=YOUR_BAILIAN_APP_ID
 QWEN_MODEL_AUDIO=qwen-audio-turbo
 ```
 
-API Key 可继续由前端设置页通过 `x-api-key` 传递。部署环境也可以使用仅存在于服务端的 `BAILIAN_API_KEY` 或 `DASHSCOPE_API_KEY`，不要把真实密钥提交到 Git。
-
-也可以通过 `NEXT_PUBLIC_QWEN_API_KEY` 为前端预设百炼 API Key，但更推荐启动后在页面设置中填写。密钥会通过 `x-api-key` 请求头发送到后端，请勿将真实密钥提交到 Git 仓库。
+在 `apps/api/.env` 中使用 `BAILIAN_API_KEY` 配置服务端凭证。不要使用 `NEXT_PUBLIC_` 变量保存密钥，也不要把真实 `.env` 提交到 Git。
 
 ### 3. 启动开发服务
 
@@ -156,7 +154,7 @@ pnpm dev
 - 前端：<http://localhost:3000>
 - 后端 API：<http://localhost:3001/api>
 
-也可以分别执行 `pnpm dev:web` 和 `pnpm dev:api`。进入应用后，在设置页填写百炼 API Key、选择练习模式与语音，即可开始录音对话。首次录音时需要允许浏览器使用麦克风。
+也可以分别执行 `pnpm dev:web` 和 `pnpm dev:api`。进入应用后选择练习模式与语音，即可开始录音对话。首次录音时需要允许浏览器使用麦克风。
 
 ## 常用命令
 
@@ -180,7 +178,7 @@ pnpm nx test api
 
 ## API 概览
 
-所有接口均以 `/api` 为全局前缀。Tutor 接口需要携带请求头 `x-api-key: YOUR_QWEN_API_KEY`。
+所有接口均以 `/api` 为全局前缀。AI 凭证由后端环境变量提供，前端请求不携带 API Key。
 
 | 方法 | 接口 | 说明 |
 | --- | --- | --- |
@@ -234,13 +232,13 @@ pnpm nx test api
 pnpm test
 ```
 
-完整的 Phase 0 浏览器检查项见 [Phase 0 Smoke Checklist](plans/phase-0-smoke-checklist.md)。需要真实 API Key、麦克风或扬声器的项目必须在本地浏览器中人工确认。
+完整的 Phase 0 浏览器检查项见 [Phase 0 Smoke Checklist](plans/phase-0-smoke-checklist.md)。需要真实智能体调用、麦克风或扬声器的项目必须在本地浏览器中人工确认。
 
 ## 注意事项
 
 - 录音功能要求页面运行在 `localhost` 或 HTTPS 环境中。
 - Qwen Audio 和 Edge TTS 都依赖网络连接；代理或防火墙可能导致请求失败。
-- API Key 属于敏感信息，仅应在受信任的本地环境中使用。
+- API Key 属于敏感信息，只能保存在服务端环境变量中，不应进入浏览器或 Git。
 - 千问模型的免费额度及限流规则可能调整，请以阿里云百炼的最新说明为准。
 
 ## 相关文档

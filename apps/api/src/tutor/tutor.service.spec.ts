@@ -30,7 +30,7 @@ describe('TutorService', () => {
     service = module.get(TutorService);
   });
 
-  it('passes audio, history, key, and voice through the providers', async () => {
+  it('passes audio, history, server key, and voice through the providers', async () => {
     aiModel.generateWithAudio.mockResolvedValue({
       userTranscript: 'Hi',
       correctedTranscript: 'Hi',
@@ -50,12 +50,11 @@ describe('TutorService', () => {
         scenario: 'job-interview',
         voice: 'en-GB-SoniaNeural',
       },
-      'test-key',
     );
 
     expect(aiModel.generateWithAudio).toHaveBeenCalledWith(
       expect.objectContaining({
-        apiKey: 'test-key',
+        apiKey: expect.any(String),
         audioBase64: 'input-audio',
         history: [{ role: 'assistant', text: 'Welcome.' }],
       }),
@@ -92,15 +91,16 @@ describe('TutorService', () => {
     expect(result.audioBase64).toBe('');
   });
 
-  it('requires an API key', async () => {
-    await expect(
-      service.processChat({
+  it('uses the server API key without a client header', async () => {
+    aiModel.generateWithAudio.mockResolvedValue({ userTranscript: 'Hello', correctedTranscript: 'Hello', corrections: [], vocabularySuggestions: [], pronunciationTips: [], tutorText: 'Welcome.' });
+    speech.synthesize.mockResolvedValue(null);
+    await expect(service.processChat({
         audioBase64: 'audio',
         mimeType: 'audio/webm',
         history: [],
         mode: 'casual',
-      }),
-    ).rejects.toThrow('Qwen API key is required');
+      })).resolves.toEqual(expect.objectContaining({ tutorText: 'Welcome.' }));
+    expect(aiModel.generateWithAudio).toHaveBeenCalledWith(expect.objectContaining({ apiKey: expect.any(String) }));
   });
 
   it('emits one complete SSE event', (done) => {

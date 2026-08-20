@@ -31,12 +31,13 @@ export class TutorService {
   ) {}
 
   private requireApiKey(clientApiKey?: string): string {
-    if (!clientApiKey) {
+    const apiKey = process.env.BAILIAN_API_KEY || process.env.DASHSCOPE_API_KEY || clientApiKey;
+    if (!apiKey) {
       throw new BadRequestException(
-        "Qwen API key is required. Please provide it in the settings panel.",
+        "Bailian API key is not configured on the server.",
       );
     }
-    return clientApiKey;
+    return apiKey;
   }
 
   private mapHistory(history: ConversationTurn[]): AiModelMessage[] {

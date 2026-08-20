@@ -40,7 +40,6 @@ interface TutorSessionContainerProps {
   config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
     voice: string;
   };
   onEndSession: (history: ConversationTurn[]) => void;

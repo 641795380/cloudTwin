@@ -25,7 +25,7 @@ export function ChallengeSessionContainer({ mission, module }: { mission: Missio
       const base = process.env.NEXT_PUBLIC_API_URL || '';
       const conversation = voice.messages.map(message => ({ role: message.role === 'tutor' ? 'customer' as const : 'user' as const, text: message.text }));
       const history = conversation.map(message => ({ role: message.role === 'customer' ? 'assistant' as const : 'user' as const, text: message.text }));
-      const response = await fetch(`${base}/api/cloudtwin/challenge/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': localStorage.getItem('language-tutor-api-key') || '' }, body: JSON.stringify({ mission, module, history }) });
+      const response = await fetch(`${base}/api/cloudtwin/challenge/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mission, module, history }) });
       const result: EvaluationResponse | { message?: string } | null = await response.json().catch(() => null);
       const store = readCloudTwinStore();
       const sessionId = crypto.randomUUID();

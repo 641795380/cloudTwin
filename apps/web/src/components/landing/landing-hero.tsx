@@ -61,7 +61,7 @@ export function LandingHero() {
             >
               <Sparkles className="h-3.5 w-3.5 animate-pulse-slow" />
               <span className="text-xs font-semibold tracking-widest uppercase font-outfit">
-                由 Qwen AI 驱动 · 使用你自己的 API Key
+                由百炼智能体驱动
               </span>
             </motion.div>
 

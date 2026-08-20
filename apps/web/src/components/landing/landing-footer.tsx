@@ -35,14 +35,6 @@ export function LandingFooter() {
           >
             使用方法
           </a>
-          <a
-            href="https://bailian.console.aliyun.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors duration-200"
-          >
-            获取 API Key
-          </a>
         </nav>
 
         {/* Right: GitHub + copyright */}

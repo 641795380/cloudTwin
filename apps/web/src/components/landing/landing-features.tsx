@@ -128,14 +128,14 @@ const features: Feature[] = [
     icon: <Zap className="h-6 w-6" />,
     title: '快速开始会话',
     description:
-      '无需注册或订阅，填入自己的百炼 API Key 即可开始练习。',
+      '无需额外配置，选择场景后即可开始练习。',
     accent: 'from-yellow-500 to-orange-500',
   },
   {
     icon: <ShieldCheck className="h-6 w-6" />,
     title: '隐私优先',
     description:
-      'API Key 保存在浏览器本地，仅在请求时转发给后端，不会写入项目配置。',
+      'API 凭证仅保存在服务端，不会发送到浏览器。',
     accent: 'from-green-500 to-emerald-500',
     colSpan: 'md:col-span-2',
   },

@@ -2,25 +2,11 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { KeyRound, Mic, BrainCircuit, BarChart3 } from 'lucide-react';
+import { Mic, BrainCircuit, BarChart3 } from 'lucide-react';
 
 const steps = [
   {
     number: '01',
-    icon: <KeyRound className="h-6 w-6" />,
-    title: '添加百炼 API Key',
-    description:
-      '在阿里云百炼创建 API Key，并粘贴到会话设置中。Key 仅保存在浏览器并用于 Qwen 请求。',
-    accent: 'from-violet-500 to-purple-600',
-    detail: (
-      <div className="mt-4 glass rounded-2xl px-4 py-3 border border-border/40 font-mono text-xs text-muted-foreground">
-        <span className="text-primary">API_KEY</span> = <span className="text-emerald-400">sk-••••••••••••••••••</span>
-        <span className="animate-pulse ml-1 text-foreground">|</span>
-      </div>
-    ),
-  },
-  {
-    number: '02',
     icon: <Mic className="h-6 w-6" />,
     title: '选择模式与场景',
     description:
@@ -40,11 +26,11 @@ const steps = [
     ),
   },
   {
-    number: '03',
+    number: '02',
     icon: <BrainCircuit className="h-6 w-6" />,
     title: '开始真实对话',
     description:
-      '自然开口即可。Qwen AI 会理解并回复，同时提供语法和发音建议。',
+      '自然开口即可。百炼智能体会理解并回复，同时提供语法和发音建议。',
     accent: 'from-emerald-500 to-teal-500',
     detail: (
       <div className="mt-4 space-y-2">
@@ -64,7 +50,7 @@ const steps = [
     ),
   },
   {
-    number: '04',
+    number: '03',
     icon: <BarChart3 className="h-6 w-6" />,
     title: '查看练习表现',
     description:

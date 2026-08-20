@@ -8,7 +8,6 @@ interface UseTutorSessionContainerProps {
   config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
     voice: string;
   };
   onEndSession: (history: ConversationTurn[]) => void;
@@ -191,7 +190,6 @@ export function useTutorSessionContainer({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': config.apiKey,
         },
         body: JSON.stringify({
           audioBase64,

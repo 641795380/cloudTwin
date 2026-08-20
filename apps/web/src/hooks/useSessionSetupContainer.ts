@@ -7,21 +7,16 @@ interface UseSessionSetupContainerProps {
   onStartSession: (config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
     voice: string;
   }) => void;
 }
-const initialApiKey = process.env.NEXT_PUBLIC_QWEN_API_KEY || "";
-
 export function useSessionSetupContainer({
   onStartSession,
 }: UseSessionSetupContainerProps) {
   const [mode, setMode] = useState<ConversationMode | null>(null);
   const [scenario, setScenario] = useState<string>('');
-  const [apiKey, setApiKey] = useState('');
   const [voice, setVoice] = useState('en-US-AriaNeural');
 
-  const [showKey, setShowKey] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -29,10 +24,8 @@ export function useSessionSetupContainer({
   useEffect(() => {
     setIsMounted(true);
     if (typeof window !== 'undefined') {
-      const savedKey = localStorage.getItem('language-tutor-api-key') || initialApiKey;
       const savedVoice =
         localStorage.getItem('language-tutor-voice') || 'en-US-AriaNeural';
-      setApiKey(savedKey);
       setVoice(savedVoice);
     }
   }, []);
@@ -58,36 +51,26 @@ export function useSessionSetupContainer({
       return;
     }
 
-    if (!apiKey.trim()) {
-      setErrorMsg('A Qwen API key is required to start your session.');
-      return;
-    }
-
     if (typeof window !== 'undefined') {
-      localStorage.setItem('language-tutor-api-key', apiKey.trim());
       localStorage.setItem('language-tutor-voice', voice);
     }
 
     setIsStarting(true);
     setTimeout(() => {
-      onStartSession({ mode, scenario, apiKey: apiKey.trim(), voice });
+      onStartSession({ mode, scenario, voice });
       setIsStarting(false);
     }, 400);
   };
 
-  const isFormValid = mode !== null && apiKey.trim() !== '';
+  const isFormValid = mode !== null;
 
   return {
     mode,
     setMode,
     scenario,
     setScenario,
-    apiKey,
-    setApiKey,
     voice,
     setVoice,
-    showKey,
-    setShowKey,
     errorMsg,
     setErrorMsg,
     isMounted,

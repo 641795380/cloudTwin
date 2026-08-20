@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Button,
-  Input,
   Label,
   Select,
   SelectTrigger,
@@ -19,11 +18,8 @@ import {
   GraduationCap,
   Briefcase,
   MessageCircle,
-  Key,
   Volume2,
   Play,
-  Eye,
-  EyeOff,
   Sparkles,
   ChevronRight,
   CheckCircle2,
@@ -38,7 +34,6 @@ interface SessionSetupContainerProps {
   onStartSession: (config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
     voice: string;
   }) => void;
 }
@@ -140,12 +135,8 @@ export default function SessionSetupContainer({
     setMode,
     scenario,
     setScenario,
-    apiKey,
-    setApiKey,
     voice,
     setVoice,
-    showKey,
-    setShowKey,
     errorMsg,
     isMounted,
     isStarting,
@@ -460,58 +451,6 @@ export default function SessionSetupContainer({
           </div>
 
           <div className="glass rounded-2xl border border-border/50 p-6 space-y-6">
-            {/* API Key */}
-            <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                <Label
-                  htmlFor="api-key"
-                  className="text-sm font-semibold flex items-center gap-2"
-                >
-                  <div className="p-1.5 rounded-lg bg-primary/10">
-                    <Key className="h-3.5 w-3.5 text-primary" />
-                  </div>
-                  百炼 API Key
-                </Label>
-                <a
-                  href="https://bailian.console.aliyun.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-primary hover:text-primary/80 font-semibold underline-offset-4 hover:underline transition-colors"
-                >
-                  获取 API Key →
-                </a>
-              </div>
-              <div className="relative">
-                <Input
-                  id="api-key"
-                  type={showKey ? "text" : "password"}
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="sk-..."
-                  className="pr-11 font-mono text-sm h-11 rounded-xl bg-background/60 border-border/60"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowKey(!showKey)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
-                  aria-label={showKey ? "隐藏 API Key" : "显示 API Key"}
-                >
-                  {showKey ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                🔒 Stored only in your browser's local storage. Never shared or
-                logged.
-              </p>
-            </div>
-
-            {/* Divider */}
-            <div className="border-t border-border/40" />
-
             {/* Voice Selector */}
             <div className="space-y-3">
               <Label

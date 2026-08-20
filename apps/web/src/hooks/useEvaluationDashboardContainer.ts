@@ -8,7 +8,6 @@ interface UseEvaluationDashboardContainerProps {
   config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
   };
   onRestart: () => void;
 }
@@ -35,7 +34,6 @@ export function useEvaluationDashboardContainer({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': config.apiKey,
           },
           body: JSON.stringify({
             history,

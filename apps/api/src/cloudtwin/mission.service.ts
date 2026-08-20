@@ -8,11 +8,12 @@ import { toCloudTwinProviderException } from './provider-error';
 export class MissionService {
   constructor(@Inject(AI_MODEL_PROVIDER) private readonly model: AiModelProvider) {}
   async analyze(rawRequirement: string, apiKey?: string): Promise<MissionDraft> {
-    if (!apiKey) throw new BadRequestException('请先配置百炼 API Key。');
+    const key = process.env.BAILIAN_API_KEY || process.env.DASHSCOPE_API_KEY || apiKey;
+    if (!key) throw new BadRequestException('服务端未配置百炼 API Key。');
     if (!rawRequirement?.trim()) throw new BadRequestException('请输入工作任务需求。');
     try {
       const result = await this.model.generateStructured<unknown>({
-        apiKey, task: 'mission-analysis', systemInstruction: 'You parse work requirements into JSON. Never invent missing customer facts; use null or empty arrays. Resolve relative dates against the supplied current date.',
+        apiKey: key, task: 'mission-analysis', systemInstruction: 'You parse work requirements into JSON. Never invent missing customer facts; use null or empty arrays. Resolve relative dates against the supplied current date.',
         prompt: `Current date: ${new Date().toISOString().slice(0, 10)}. Parse this Chinese or English work requirement. deadline MUST be YYYY-MM-DD or null; resolve phrases such as 下周三 or next Wednesday. Return ONLY JSON: {"title":"","deadline":null,"userRole":"","meetingType":"","customerCompany":null,"customerRegion":null,"customerIndustry":null,"customerRole":null,"products":[],"topics":[]}\nRequirement: ${rawRequirement}`,
       });
       return normalizeMissionDraft(result, rawRequirement.trim());

@@ -31,7 +31,6 @@ interface EvaluationDashboardContainerProps {
   config: {
     mode: ConversationMode;
     scenario: string;
-    apiKey: string;
   };
   onRestart: () => void;
 }
